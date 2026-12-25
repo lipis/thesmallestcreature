@@ -10,6 +10,7 @@
   --violet: #a78bfa;
   --white: #fff6f2;
   --black: #1a080d;
+  --light: var(--white);
   --paper: var(--pink);
   --gutter: clamp(16px, 2.6vw, 48px);
 }
@@ -20,6 +21,11 @@ body,
   --fg: light-dark(var(--black), var(--paper));
   background: var(--bg);
   color: var(--fg);
+}
+
+/* White ink needs dark eyes and laces to show up. */
+[style*='--paper: var(--white)'] {
+  --light: light-dark(var(--white), var(--black));
 }
 
 /* Between two pages the creature walks to its new place and the title of a
@@ -150,6 +156,16 @@ section > h2 {
 
 .button:hover {
   scale: 1.06;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(160px, 21%), 1fr));
+  gap: 24px 2vw;
+}
+
+dt {
+  font-weight: 650;
 }
 
 .sleeves {

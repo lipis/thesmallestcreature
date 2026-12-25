@@ -1,3 +1,9 @@
+import type { ImageMetadata } from 'astro';
+import magicBeans from '../images/magic-beans.jpg';
+import million from '../images/million.jpg';
+import queen from '../images/queen.jpg';
+import rain from '../images/what-color-is-the-rain.jpg';
+
 export interface Track {
   title: string;
   length: string;
@@ -12,6 +18,9 @@ export interface Release {
   // The rain always falls at night.
   night?: true;
   about: string;
+  cover: ImageMetadata;
+  // What is on the cover, for people who can't see it.
+  alt: string;
   tracks: Track[];
   credits: [string, string][];
   // The number in the address of the Bandcamp player.
@@ -32,6 +41,8 @@ export const releases: Release[] = [
     paper: 'var(--coral)',
     about:
       'Heavy guitars about looking back when you should be moving on, with a long solo at the end. Like the single before it, it started as a sketch in the first months of the pandemic.',
+    cover: queen,
+    alt: 'A face with closed eyes in a red and yellow shape, on black',
     tracks: [track('Queen', '5:34')],
     credits: [
       ['Stefanos Marnerides', 'vocals, guitar'],
@@ -59,6 +70,8 @@ export const releases: Release[] = [
     night: true,
     about:
       'A marching beat that ends very loud. It’s a song about standing up to the chaos, and stopping for a minute to listen.',
+    cover: rain,
+    alt: 'A dark blue storm cloud on top of an electricity pylon, in a violet sky',
     tracks: [track('What Color Is the Rain', '4:45')],
     credits: [
       ['Stefanos Marnerides', 'vocals, guitar'],
@@ -88,6 +101,8 @@ export const releases: Release[] = [
     paper: 'var(--green)',
     about:
       'The second album, and the first as a quartet. Recorded and mixed in 2020 at Hot Soap Studios, with guitarist Andreas Matheou producing.',
+    cover: magicBeans,
+    alt: 'A nerve cell with long branches that glow in the dark',
     tracks: [
       track('Would You Blink', '3:45'),
       track('October Song', '5:57'),
@@ -129,6 +144,8 @@ export const releases: Release[] = [
     paper: 'var(--yellow)',
     about:
       'The first album, made by three. Recorded at Fishbone Studios in Larnaca, under what used to be the Barrel House pub. Reboot, Copenhagen, Spring and Enchanting came out as singles first.',
+    cover: million,
+    alt: 'An old television in a dark room, with noise on the screen',
     tracks: [
       track('High Low You', '4:28'),
       track('Enchanting', '4:23'),

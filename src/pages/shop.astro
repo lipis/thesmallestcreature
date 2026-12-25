@@ -1,6 +1,8 @@
 ---
+import Photo from '../components/Photo.astro';
 import Sleeve from '../components/Sleeve.astro';
 import Title from '../components/Title.astro';
+import { photos } from '../data/photos';
 import { releases } from '../data/releases';
 import Page from '../layouts/Page.astro';
 ---
@@ -30,6 +32,10 @@ import Page from '../layouts/Page.astro';
       </Sleeve>
     ))}
   </ul>
+
+  <Photo photo={photos.container} print>
+    The shipping department.
+  </Photo>
 </Page>
 
 <style>

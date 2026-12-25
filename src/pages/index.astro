@@ -1,9 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import Creature from '../components/Creature.astro';
 import Flamingo from '../components/Flamingo.astro';
-import Photo from '../components/Photo.astro';
 import Quotes from '../components/Quotes.astro';
 import Record from '../components/Record.astro';
+import { photos } from '../data/photos';
 import { press } from '../data/press';
 import { releases } from '../data/releases';
 import { band, email, follow, listen, members, to } from '../data/site';
@@ -69,13 +70,20 @@ const data = {
     <Record release={release} />
   ))}
 
-  <Photo>
-    <a href={to('about')}>Who we are</a>.
-  </Photo>
-
-  <section>
-    <h2>What they write</h2>
-    <Quotes quotes={press.band} />
+  <section class="wall paper">
+    <div>
+      <h2>What they write</h2>
+      <Quotes quotes={press.band} />
+      <Image
+        src={photos.wall.image}
+        widths={[1200, 1800, 2500]}
+        sizes="max(100vw, min(290vw, 1400px))"
+        alt={photos.wall.alt}
+      />
+    </div>
+    <p>
+      <a href={to('about')}>Who we are</a>. Photo: {photos.wall.by}
+    </p>
   </section>
 </Page>
 
@@ -245,6 +253,69 @@ const data = {
     .stage {
       transition: none;
       animation: none;
+    }
+  }
+
+  /* What they write is on the wall behind the band, printed in black on the
+     paper of the page. A print looks the same in the dark. */
+  .wall {
+    --wide: max(100vw, min(290vw, 1400px));
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    color-scheme: light;
+    padding-bottom: 0;
+  }
+
+  .wall div {
+    position: relative;
+    padding-bottom: calc(var(--wide) * 0.23);
+  }
+
+  .wall h2 {
+    margin-bottom: clamp(20px, 2vw, 36px);
+  }
+
+  /* On a narrow screen the picture is wider than the page and only the part
+     with the band fits. */
+  .wall img {
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    right: calc((100vw - var(--wide)) * 0.21 - var(--gutter));
+    width: var(--wide);
+    max-width: none;
+    height: auto;
+    filter: grayscale(1) brightness(1.15);
+    mix-blend-mode: multiply;
+    mask: linear-gradient(transparent 25%, #000 60%);
+  }
+
+  .wall p {
+    padding-block: 14px;
+  }
+
+  @media (min-width: 1200px) {
+    .wall {
+      padding-top: 0;
+    }
+
+    .wall div {
+      min-height: 66.4vw;
+      padding-block: 14.5vw 0;
+    }
+
+    .wall img {
+      mask: none;
+    }
+
+    .wall :global(li:not(:first-child)) {
+      grid-column: 1;
+    }
+
+    .wall p {
+      position: absolute;
+      bottom: 0;
     }
   }
 </style>

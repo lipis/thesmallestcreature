@@ -1,17 +1,29 @@
 ---
 import { Image } from 'astro:assets';
-import band from '../images/band.jpg';
+import type { Photo } from '../data/photos';
+
+interface Props {
+  photo: Photo;
+  // For black and white photos: printed on the paper of the page, with the sky
+  // fading into it.
+  print?: boolean;
+}
+const { photo, print } = Astro.props;
+const { image, alt, by, focus } = photo;
 ---
 
-<figure>
-  <Image
-    src={band}
-    widths={[640, 1280, 1920, 2880]}
-    sizes="100vw"
-    alt="The four members of the band next to each other in red and blue light, in front of a dark wall"
-  />
+<figure class:list={{ print, focus }} style={focus && `--focus: ${focus}`}>
+  <div>
+    <Image
+      src={image}
+      widths={[640, 1280, 1920, 2880]}
+      sizes={focus ? '(max-width: 760px) 190vw, 100vw' : '100vw'}
+      alt={alt}
+    />
+  </div>
   <figcaption>
-    <slot /> Photo: Theodora Iacovou
+    <slot />
+    {by && ` Photo: ${by}`}
   </figcaption>
 </figure>
 
@@ -23,10 +35,28 @@ import band from '../images/band.jpg';
     max-height: 100svh;
     background: var(--black);
     object-fit: cover;
-    object-position: 50% 30%;
+    object-position: var(--focus, 50% 30%);
+  }
+
+  .print div {
+    background: var(--paper);
+    mask: linear-gradient(transparent, #000 36%);
+  }
+
+  .print img {
+    background: none;
+    filter: grayscale(1) brightness(1.15);
+    mix-blend-mode: multiply;
   }
 
   figcaption {
     padding: 14px var(--gutter);
+  }
+
+  /* On a phone the sides go, so that the band isn't too small to see. */
+  @media (max-width: 760px) {
+    .focus img {
+      aspect-ratio: 4 / 5;
+    }
   }
 </style>

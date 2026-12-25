@@ -4,6 +4,7 @@ import Flamingo from '../components/Flamingo.astro';
 import Photo from '../components/Photo.astro';
 import Shoe from '../components/Shoe.astro';
 import Title from '../components/Title.astro';
+import { photos } from '../data/photos';
 import { members, shows, to } from '../data/site';
 import Page from '../layouts/Page.astro';
 
@@ -18,7 +19,7 @@ const story = [
   ],
   [
     '2020',
-    'Pavlos takes over the bass and Andreas joins on guitar. The three are now four, and they make Magic Beans.',
+    'With Pavlos on the bass and Andreas on the guitar the three are now four, and they make Magic Beans.',
   ],
   [
     '2023',
@@ -53,7 +54,7 @@ const story = [
     </ul>
   </section>
 
-  <Photo>The top half of the creature.</Photo>
+  <Photo photo={photos.wide}>The top half of the creature.</Photo>
 
   <section>
     <h2>How it grew</h2>
@@ -85,6 +86,10 @@ const story = [
       Do you have a stage? <a href={to('contact')}>Write to us</a>.
     </p>
   </section>
+
+  <Photo photo={photos.stage}>
+    It gets even smaller from the back row. August 2017.
+  </Photo>
 
   <section class="why paper" style="--paper: var(--blue)">
     <div>
@@ -146,12 +151,6 @@ const story = [
 
     .who :global(g + g .leg) {
       animation-delay: -0.18s !important;
-    }
-  }
-
-  @keyframes stomp {
-    to {
-      translate: 0 -14px;
     }
   }
 

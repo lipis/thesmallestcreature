@@ -1,4 +1,5 @@
 ---
+import Cover from '../components/Cover.astro';
 import Embed from '../components/Embed.astro';
 import Quotes from '../components/Quotes.astro';
 import Record from '../components/Record.astro';
@@ -17,7 +18,8 @@ export const getStaticPaths = () =>
   }));
 
 const { release, next } = Astro.props;
-const { slug, title, kind, date, player, links, tracks, credits } = release;
+const { slug, title, kind, date, player, links, tracks, credits, cover, alt } =
+  release;
 const album = kind === 'Album';
 const filmed = videos.filter((video) => video.slug === slug);
 
@@ -27,6 +29,7 @@ const data = {
   name: title,
   byArtist: { '@type': 'MusicGroup', name: band },
   datePublished: date,
+  image: new URL(cover.src, Astro.site),
   url: links.Bandcamp,
 };
 ---
@@ -81,17 +84,21 @@ const data = {
       )}
     </section>
     <section>
-      <h2>Who did what</h2>
-      <dl>
-        {credits.map(([who, what]) => (
-          <div>
-            <dt>{who}</dt>
-            <dd>{what}</dd>
-          </div>
-        ))}
-      </dl>
+      <Cover release={release} alt={`The cover of ${title}: ${alt}`} />
     </section>
   </div>
+
+  <section>
+    <h2>Who did what</h2>
+    <dl>
+      {credits.map(([who, what]) => (
+        <div>
+          <dt>{who}</dt>
+          <dd>{what}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
 
   {album && (
     <section>
@@ -170,13 +177,24 @@ const data = {
     cursor: pointer;
   }
 
-  dl {
-    display: grid;
-    gap: 16px;
+  /* The cover walks next to the songs while you scroll. */
+  .columns :global(.cover) {
+    position: sticky;
+    top: var(--gutter);
   }
 
-  dt {
-    font-weight: 650;
+  @media (prefers-reduced-motion: no-preference) {
+    .columns :global(.leg) {
+      animation: stomp linear 60 alternate;
+    }
+
+    /* On its own, because the build joins it to the line above in a way that
+       browsers don't read. */
+    @supports (animation-timeline: scroll()) {
+      .columns :global(.leg) {
+        animation-timeline: scroll();
+      }
+    }
   }
 
   .videos {

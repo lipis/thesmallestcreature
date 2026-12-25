@@ -1,0 +1,45 @@
+---
+// The cover of a record, standing on the creature's legs.
+import { Image } from 'astro:assets';
+import type { Release } from '../data/releases';
+import Creature from './Creature.astro';
+
+interface Props {
+  release: Release;
+  // Leave it out where the title is next to the cover.
+  alt?: string;
+}
+const { release, alt = '' } = Astro.props;
+---
+
+<div class="cover">
+  <Image
+    src={release.cover}
+    widths={[320, 640, 960, 1440]}
+    sizes="auto, (min-width: 760px) 31vw, 95vw"
+    alt={alt}
+  />
+  <Creature headless />
+</div>
+
+<style is:global>
+  .cover img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--black);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a:hover .cover .leg {
+      animation: stomp 0.18s ease-out infinite alternate;
+    }
+
+    .cover g:first-child > .leg:nth-child(odd),
+    .cover g + g > .leg:nth-child(even) {
+      animation-direction: alternate-reverse !important;
+    }
+  }
+</style>

@@ -5,8 +5,10 @@ import Shoe from './Shoe.astro';
 // shoes, one pair for each member of the band.
 interface Props {
   crown?: boolean;
+  // Only the legs, for something else to stand on.
+  headless?: boolean;
 }
-const { crown } = Astro.props;
+const { crown, headless } = Astro.props;
 
 // The same fuzz on every build.
 let seed = 7;
@@ -37,7 +39,11 @@ const legs = [
 const sides = [1, -1];
 ---
 
-<svg class="creature" viewBox="0 0 240 240" aria-hidden="true">
+<svg
+  class="creature"
+  viewBox={headless ? '-17 178 274 58' : '0 0 240 240'}
+  aria-hidden="true"
+>
   {sides.map((side) => (
     <g transform={side < 0 ? 'matrix(-1 0 0 1 240 0)' : undefined}>
       {legs.map(([knee, height, foot], i) => (
@@ -53,24 +59,26 @@ const sides = [1, -1];
       ))}
     </g>
   ))}
-  <g class="body">
-    <ellipse cx="120" cy="92" rx="66" ry="58"></ellipse>
-    <path class="coat" d={coat}></path>
-    <path class="shine" d={shine}></path>
-    <g class="eye">
-      <circle class="white" cx="120" cy="88" r="30"></circle>
-      <g class="look">
-        <circle cx="120" cy="88" r="14"></circle>
-        <circle class="white" cx="126" cy="82" r="4.5"></circle>
+  {!headless && (
+    <g class="body">
+      <ellipse cx="120" cy="92" rx="66" ry="58"></ellipse>
+      <path class="coat" d={coat}></path>
+      <path class="shine" d={shine}></path>
+      <g class="eye">
+        <circle class="white" cx="120" cy="88" r="30"></circle>
+        <g class="look">
+          <circle cx="120" cy="88" r="14"></circle>
+          <circle class="white" cx="126" cy="82" r="4.5"></circle>
+        </g>
       </g>
+      {crown && (
+        <path
+          class="crown"
+          d="M84 40 78 2l21 17L120-6l21 25 21-17-6 38q-36-12-72 0Z"
+        />
+      )}
     </g>
-    {crown && (
-      <path
-        class="crown"
-        d="M84 40 78 2l21 17L120-6l21 25 21-17-6 38q-36-12-72 0Z"
-      />
-    )}
-  </g>
+  )}
 </svg>
 
 <style is:global>
@@ -81,7 +89,7 @@ const sides = [1, -1];
   }
 
   :is(.creature, .shoe) .white {
-    fill: var(--white);
+    fill: var(--light);
   }
 
   .creature .bone,
@@ -100,17 +108,17 @@ const sides = [1, -1];
   }
 
   .creature .shine {
-    stroke: color-mix(in oklab, currentColor, var(--white) 34%);
+    stroke: color-mix(in oklab, currentColor, var(--light) 34%);
     stroke-width: 1.8;
   }
 
   .lace {
-    stroke: var(--white);
+    stroke: var(--light);
     stroke-width: 1.6;
   }
 
   .foot {
-    fill: var(--white);
+    fill: var(--light);
     stroke-width: 2;
   }
 
@@ -122,6 +130,12 @@ const sides = [1, -1];
     transform-box: fill-box;
     transform-origin: center;
     animation: blink 5s infinite;
+  }
+
+  @keyframes stomp {
+    to {
+      translate: 0 -14px;
+    }
   }
 
   @keyframes blink {

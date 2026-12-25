@@ -16,6 +16,12 @@ export const videos: Video[] = [
     slug: 'what-color-is-the-rain',
   },
   {
+    title: 'October Song',
+    kind: 'Music video',
+    id: 'AffDYbe37sM',
+    slug: 'magic-beans',
+  },
+  {
     title: 'Break Me',
     kind: 'Music video',
     id: 'ak_IrirMKGA',
@@ -37,6 +43,13 @@ export const videos: Video[] = [
     title: 'Enchanting',
     kind: 'Music video',
     id: '9953mx9tz9w',
+    slug: 'million',
+  },
+  { title: 'Spring', kind: 'Music video', id: '3uQ3oC6j_o8', slug: 'million' },
+  {
+    title: 'Copenhagen',
+    kind: 'Music video',
+    id: 'eW3lWsMfuio',
     slug: 'million',
   },
   { title: 'Reboot', kind: 'Music video', id: 'HTw_2GA4YqY', slug: 'million' },

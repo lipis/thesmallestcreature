@@ -1,13 +1,13 @@
 ---
+import { Image } from 'astro:assets';
 import Copy from '../components/Copy.astro';
-import Photo from '../components/Photo.astro';
 import Quotes from '../components/Quotes.astro';
 import Songs from '../components/Songs.astro';
 import Title from '../components/Title.astro';
+import { photos, type Photo } from '../data/photos';
 import { press } from '../data/press';
 import { releases, songs } from '../data/releases';
-import { email, members, to } from '../data/site';
-import band from '../images/band.jpg';
+import { band, email, members, to } from '../data/site';
 import Page from '../layouts/Page.astro';
 
 const bios = [
@@ -22,11 +22,27 @@ const first = [
   'Glow',
   'Reboot',
 ];
+
+// Two rows of photos and one of covers.
+const pictures = [
+  Object.entries<Photo>(photos).map(([name, { image, alt, year, by }]) => ({
+    image,
+    alt,
+    label: by ? `${year}, by ${by}` : year,
+    file: `${name} ${year}${by ? `, photo by ${by}` : ''}`,
+  })),
+  releases.map(({ cover, alt, title }) => ({
+    image: cover,
+    alt,
+    label: title,
+    file: `cover of ${title}`,
+  })),
+];
 ---
 
 <Page
   title="EPK"
-  description="The press kit of The smallest Creature: a biography in three sizes, facts, songs to start with and quotes."
+  description="The press kit of The smallest Creature: a biography in three sizes, photos and covers to download, facts, songs to start with and quotes."
   paper="var(--white)"
 >
   <Title text="EPK" wide={2.2} at={0.92} tall>
@@ -45,12 +61,32 @@ const first = [
     </ul>
   </section>
 
-  <Photo>
-    <a href={band.src} download="The smallest Creature by Theodora Iacovou.jpg">
-      Download it
-    </a>
-    ({band.width} × {band.height} pixels).
-  </Photo>
+  <section>
+    <h2>Photos and covers</h2>
+    <p>
+      Pick one to download it. When you use a photo, please name the person who
+      took it.
+    </p>
+    {pictures.map((row) => (
+      <ul class="pictures">
+        {row.map(({ image, alt, label, file }) => (
+          <li style={`--ratio: ${(image.width / image.height).toFixed(3)}`}>
+            <a href={image.src} download={`${band}, ${file}.jpg`}>
+              <Image
+                src={image}
+                widths={[480, 960, 1440]}
+                sizes="auto, (min-width: 760px) 33vw, 95vw"
+                alt={alt}
+              />
+              {label}
+            </a>
+            <br />
+            {image.width} × {image.height}
+          </li>
+        ))}
+      </ul>
+    ))}
+  </section>
 
   <section>
     <h2>Facts</h2>
@@ -108,8 +144,8 @@ const first = [
   <section>
     <h2>Anything else</h2>
     <p>
-      For more photos, covers in print size, the technical rider, shows or
-      interviews, write to <a href={`mailto:${email}`}>{email}</a>.
+      For bigger pictures, the technical rider, shows or interviews, write to{' '}
+      <a href={`mailto:${email}`}>{email}</a>.
     </p>
   </section>
 </Page>
@@ -150,14 +186,29 @@ const first = [
     }
   }
 
-  dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(max(160px, 21%), 1fr));
-    gap: 24px 2vw;
+  /* The pictures of a row are equally high and fill the width together. */
+  .pictures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 2vw;
+    margin-top: 28px;
   }
 
-  dt {
-    font-weight: 650;
+  .pictures li {
+    flex: var(--ratio) 1 calc(var(--ratio) * 42vw);
+  }
+
+  .pictures img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 8px;
+  }
+
+  @media (min-width: 760px) {
+    .pictures li {
+      flex-basis: calc(var(--ratio) * 14.5vw);
+    }
   }
 
   .first {
