@@ -1,12 +1,14 @@
 ---
 import type { Video } from '../data/videos';
 import { releases } from '../data/releases';
+import { language } from '../text';
 import Embed from './Embed.astro';
 
 interface Props {
   video: Video;
 }
 const { title, kind, id, slug } = Astro.props.video;
+const { text } = language(Astro.currentLocale);
 const { paper } = releases.find((release) => release.slug === slug)!;
 ---
 
@@ -17,7 +19,7 @@ const { paper } = releases.find((release) => release.slug === slug)!;
     title={title}
   >
     <span class="big">{title}</span>
-    <span class="kind">{kind}</span>
+    <span class="kind">{text.videos[kind]}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M5 2.5v19L22 12Z"></path>
     </svg>

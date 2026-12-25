@@ -1,17 +1,22 @@
 ---
-import Copy from '../components/Copy.astro';
-import Creature from '../components/Creature.astro';
-import { email, follow, to } from '../data/site';
-import Page from '../layouts/Page.astro';
+import Copy from '../../components/Copy.astro';
+import Creature from '../../components/Creature.astro';
+import Links from '../../components/Links.astro';
+import { email, follow } from '../../data/site';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
+
+export const getStaticPaths = paths;
+const { text, to } = language(Astro.currentLocale);
 ---
 
 <Page
-  title="Contact"
-  description="Write to The smallest Creature for shows, interviews or just to say hello."
+  title={text.nav.contact}
+  description={text.contact.description}
   paper="var(--blue)"
 >
   <section>
-    <h1>For shows, interviews or just to say hello</h1>
+    <h1>{text.contact.title}</h1>
     <a class="big" href={`mailto:${email}`} aria-label={email}>
       <span>mail@the</span>
       <span>smallest</span>
@@ -20,17 +25,12 @@ import Page from '../layouts/Page.astro';
       <Creature />
     </a>
     <div>
-      <Copy text={email}>Copy the address</Copy>
+      <Copy what={email}>{text.contact.copy}</Copy>
       <p>
-        We are also on{' '}
-        {Object.entries(follow).map(([label, href], i) => (
-          <>
-            {i > 0 && ' and '}
-            <a href={href}>{label}</a>
-          </>
-        ))}
-        . If you write about music or book shows, start with the{' '}
-        <a href={to('epk')}>press kit</a>.
+        <Links
+          text={text.contact.also}
+          to={[...Object.values(follow), to('epk')]}
+        />
       </p>
     </div>
   </section>

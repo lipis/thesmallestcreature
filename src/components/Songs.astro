@@ -2,11 +2,12 @@
 // The longer the song, the bigger the letters. Songs that know their record
 // link to it and wear its colour.
 import { seconds, songs, type Release, type Track } from '../data/releases';
-import { to } from '../data/site';
+import { language } from '../text';
 
 interface Props {
   tracks: (Track & { release?: Release })[];
 }
+const { to } = language(Astro.currentLocale);
 const shortest = seconds(songs[0]);
 const longest = seconds(songs.at(-1)!);
 ---

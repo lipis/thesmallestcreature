@@ -1,3 +1,69 @@
+/* The two fonts of the site only have Latin letters. Commissioner has the Greek
+   and the Cyrillic ones, thin for the text and as heavy as it gets for the
+   giant letters, where size-adjust makes them as tall as the Latin. */
+@font-face {
+  font-family: 'Text';
+  src: url('@fontsource-variable/commissioner/files/commissioner-greek-volm-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+370-3FF;
+}
+
+@font-face {
+  font-family: 'Text';
+  src: url('@fontsource-variable/commissioner/files/commissioner-cyrillic-volm-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+400-45F, U+490-491, U+2116;
+}
+
+@font-face {
+  font-family: 'Giant';
+  src: url('@fontsource-variable/commissioner/files/commissioner-greek-volm-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+370-3FF;
+  size-adjust: 122%;
+}
+
+@font-face {
+  font-family: 'Giant';
+  src: url('@fontsource-variable/commissioner/files/commissioner-cyrillic-volm-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+400-45F, U+490-491, U+2116;
+  size-adjust: 122%;
+}
+
+/* The word 日本語 for the menu. Japanese pages load the rest of the font. */
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal-2.woff2')
+    format('woff2');
+  font-display: swap;
+  unicode-range: U+65E5;
+}
+
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal-3.woff2')
+    format('woff2');
+  font-display: swap;
+  unicode-range: U+672C;
+}
+
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-japanese-400-normal-7.woff2')
+    format('woff2');
+  font-display: swap;
+  unicode-range: U+8A9E;
+}
+
 /* Black ink on coloured paper: a page or a record picks its --paper, and in the
    dark the two swap places. */
 :root {
@@ -13,6 +79,9 @@
   --light: var(--white);
   --paper: var(--pink);
   --gutter: clamp(16px, 2.6vw, 48px);
+  --text: 'Text', 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --big: 'Gasoek One', 'Giant', 'Dela Gothic One', 'Arial Black', sans-serif;
+  --heavy: 'wght' 900, 'VOLM' 100;
 }
 
 body,
@@ -21,6 +90,22 @@ body,
   --fg: light-dark(var(--black), var(--paper));
   background: var(--bg);
   color: var(--fg);
+}
+
+/* How close two lines of giant letters can get. */
+[lang] {
+  --tight: 0.9;
+}
+
+[lang='el'],
+[lang='ru'],
+[lang='ja'] {
+  --tight: 1.08;
+}
+
+/* Japanese has no spaces. Lines end between phrases where a browser can tell. */
+[lang='ja'] {
+  word-break: auto-phrase;
 }
 
 /* White ink needs dark eyes and laces to show up. */
@@ -61,10 +146,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  font:
-    450 18px/1.5 'Atkinson Hyperlegible Next Variable',
-    system-ui,
-    sans-serif;
+  font: 450 18px/1.5 var(--text);
 }
 
 main {
@@ -135,8 +217,9 @@ section > h2 {
 }
 
 .big {
-  font-family: 'Gasoek One', 'Arial Black', sans-serif;
+  font-family: var(--big);
   font-weight: 400;
+  font-variation-settings: var(--heavy);
   line-height: 0.8;
 }
 
@@ -168,6 +251,10 @@ dt {
   font-weight: 650;
 }
 
+dd::first-letter {
+  text-transform: uppercase;
+}
+
 .sleeves {
   display: grid;
   grid-template-columns: repeat(
@@ -190,30 +277,24 @@ dt {
   clip-path: inset(50%);
 }
 
-/* The menu is a row on a wide screen and a full page on a phone. */
 header {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 8px 28px;
+  gap: 8px;
   min-height: 72px;
   padding: 0 var(--gutter);
 }
 
 header .name {
-  font: 400 22px/1 'Gasoek One';
+  font: 400 clamp(18px, 5.4vw, 22px) / 1 var(--big);
   text-decoration: none;
-}
-
-nav {
-  display: flex;
-  gap: 24px;
 }
 
 nav a {
-  padding: 10px 0;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 nav a:hover,
@@ -221,54 +302,107 @@ nav a[aria-current] {
   text-decoration: underline;
 }
 
-nav[popover] {
-  position: static;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-
 .menu {
-  display: none;
+  height: 46px;
+  padding: 0 18px 1px;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  white-space: nowrap;
 }
 
-@media (max-width: 760px) {
-  .menu {
-    display: block;
-    margin-left: auto;
-    padding: 9px 18px 10px;
-    border-radius: 99px;
-    background: var(--fg);
-    color: var(--bg);
+.language {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 0 13px;
+}
+
+.language svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Both menus are a full page of giant words, the longest as wide as a phone. */
+nav:popover-open {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 84px var(--gutter) 24px;
+  border: 0;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+nav:popover-open .menu {
+  position: absolute;
+  top: 13px;
+  right: var(--gutter);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+nav:popover-open a {
+  font: 400 min(11svh, calc((100vw - 2 * var(--gutter)) / var(--wide))) / 0.9
+    var(--big);
+  font-variation-settings: var(--heavy);
+}
+
+nav small {
+  font: 450 0.3em var(--text);
+}
+
+/* On a small screen the button for the languages is only a globe. On a wide one
+   the pages are a row in the header. */
+@media (max-width: 1039px) {
+  .language span {
+    display: none;
+  }
+}
+
+@media (min-width: 1040px) {
+  header {
+    gap: 24px;
   }
 
-  nav[popover]:not(:popover-open) {
+  #pages {
+    position: static;
+    display: flex;
+    flex: none;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  #pages .menu,
+  .language ~ .menu {
     display: none;
   }
 
-  nav:popover-open {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 14px var(--gutter) 24px;
-    background: var(--fg);
-    color: var(--bg);
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0;
+  .language {
+    padding-right: 18px;
   }
 
-  nav:popover-open .menu {
-    background: var(--bg);
-    color: var(--fg);
+  #languages:popover-open {
+    flex-flow: wrap;
+    align-content: space-evenly;
+    justify-content: start;
+    column-gap: 4vw;
   }
 
-  nav:popover-open a {
-    padding: 0;
-    font: 400 min(11.5svh, 20.5vw) / 0.9 'Gasoek One';
+  #languages:popover-open a {
+    font-size: min(8.4vw, 17svh);
   }
 }
 

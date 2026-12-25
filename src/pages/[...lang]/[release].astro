@@ -1,26 +1,31 @@
 ---
-import Cover from '../components/Cover.astro';
-import Embed from '../components/Embed.astro';
-import Quotes from '../components/Quotes.astro';
-import Record from '../components/Record.astro';
-import Songs from '../components/Songs.astro';
-import Video from '../components/Video.astro';
-import { press } from '../data/press';
-import { month, releases } from '../data/releases';
-import { band } from '../data/site';
-import { videos } from '../data/videos';
-import Page from '../layouts/Page.astro';
+import Cover from '../../components/Cover.astro';
+import Embed from '../../components/Embed.astro';
+import Quotes from '../../components/Quotes.astro';
+import Record from '../../components/Record.astro';
+import Songs from '../../components/Songs.astro';
+import Video from '../../components/Video.astro';
+import { press } from '../../data/press';
+import { month, releases } from '../../data/releases';
+import { band } from '../../data/site';
+import { videos } from '../../data/videos';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
 
 export const getStaticPaths = () =>
-  releases.map((release, i) => ({
-    params: { release: release.slug },
-    props: { release, next: releases[(i + 1) % releases.length] },
-  }));
+  paths().flatMap(({ params }) =>
+    releases.map((release, i) => ({
+      params: { ...params, release: release.slug },
+      props: { release, next: releases[(i + 1) % releases.length] },
+    })),
+  );
 
+const { text, did } = language(Astro.currentLocale);
 const { release, next } = Astro.props;
-const { slug, title, kind, date, player, links, tracks, credits, cover, alt } =
+const { slug, title, kind, date, player, links, tracks, credits, cover } =
   release;
-const album = kind === 'Album';
+const album = kind === 'album';
+const about = text.records[slug];
 const filmed = videos.filter((video) => video.slug === slug);
 
 const data = {
@@ -36,7 +41,7 @@ const data = {
 
 <Page
   title={title}
-  description={`${kind} by ${band}, ${month(date)}. ${release.about}`}
+  description={`${text.record.description(text.record[kind], month(date, text.lang))} ${about.about}`}
   image={slug}
   paper={release.paper}
   night={release.night}
@@ -52,9 +57,9 @@ const data = {
       <Embed
         href={links.Bandcamp}
         player={`https://bandcamp.com/EmbeddedPlayer/${player}/size=large/bgcol=1a080d/linkcol=ff9aa8/tracklist=false/artwork=small/`}
-        title={`${title} on Bandcamp`}
+        title={text.record.player(title)}
       >
-        <span class="button">Listen here</span>
+        <span class="button">{text.record.listen}</span>
       </Embed>
       <ul>
         {Object.entries(links).map(([label, href]) => (
@@ -67,7 +72,7 @@ const data = {
     {slug === 'what-color-is-the-rain' && (
       <label>
         <input type="color" value="#4cc3ff" />
-        What color is it for you?
+        {text.record.color}
       </label>
     )}
   </Record>
@@ -76,7 +81,7 @@ const data = {
     <section>
       {album ? (
         <>
-          <h2>{tracks.length} songs, the longer the bigger</h2>
+          <h2>{text.record.songs(tracks.length)}</h2>
           <Songs tracks={tracks} />
         </>
       ) : (
@@ -84,17 +89,17 @@ const data = {
       )}
     </section>
     <section>
-      <Cover release={release} alt={`The cover of ${title}: ${alt}`} />
+      <Cover release={release} alt={text.record.cover(title) + about.cover} />
     </section>
   </div>
 
   <section>
-    <h2>Who did what</h2>
+    <h2>{text.record.credits}</h2>
     <dl>
-      {credits.map(([who, what]) => (
+      {credits.map((credit) => (
         <div>
-          <dt>{who}</dt>
-          <dd>{what}</dd>
+          <dt>{text.people[credit[0]]}</dt>
+          <dd>{did(credit)}</dd>
         </div>
       ))}
     </dl>
@@ -102,7 +107,7 @@ const data = {
 
   {album && (
     <section>
-      <h2>To watch</h2>
+      <h2>{text.record.watch}</h2>
       <div class="videos">
         {filmed.map((video) => (
           <Video video={video} />
@@ -112,7 +117,7 @@ const data = {
   )}
 
   <section>
-    <h2>What they wrote about it</h2>
+    <h2>{text.record.quotes}</h2>
     <Quotes quotes={press[slug].slice(0, 5)} />
   </section>
 

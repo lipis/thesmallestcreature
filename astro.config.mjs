@@ -6,6 +6,11 @@ export default defineConfig({
   site: SITE || 'https://www.thesmallestcreature.com',
   base: BASE || '/',
   trailingSlash: 'always',
+  // The same list as in src/text/index.ts.
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'el', 'ru', 'ja', 'es', 'it', 'pt'],
+  },
   // Addresses of the old site that moved. The others stayed the same.
   redirects: {
     '/promophotos': `${BASE}/epk/`,

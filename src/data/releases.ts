@@ -3,6 +3,8 @@ import magicBeans from '../images/magic-beans.jpg';
 import million from '../images/million.jpg';
 import queen from '../images/queen.jpg';
 import rain from '../images/what-color-is-the-rain.jpg';
+import type { Words } from '../text/en';
+import type { Credit } from './site';
 
 export interface Track {
   title: string;
@@ -10,23 +12,20 @@ export interface Track {
 }
 
 export interface Release {
-  slug: string;
+  slug: keyof Words['records'];
   title: string;
-  kind: 'Single' | 'Album';
+  kind: 'single' | 'album';
   date: string;
   paper: string;
   // The rain always falls at night.
   night?: true;
-  about: string;
   cover: ImageMetadata;
-  // What is on the cover, for people who can't see it.
-  alt: string;
   tracks: Track[];
-  credits: [string, string][];
+  credits: Credit[];
   // The number in the address of the Bandcamp player.
   player: string;
   links: Record<string, string>;
-  buy: { what: string; from: string }[];
+  buy: { what: 'cd' | 'download'; from: string }[];
 }
 
 const track = (title: string, length: string): Track => ({ title, length });
@@ -36,20 +35,17 @@ export const releases: Release[] = [
   {
     slug: 'queen',
     title: 'Queen',
-    kind: 'Single',
+    kind: 'single',
     date: '2023-06-15',
     paper: 'var(--coral)',
-    about:
-      'Heavy guitars about looking back when you should be moving on, with a long solo at the end. Like the single before it, it started as a sketch in the first months of the pandemic.',
     cover: queen,
-    alt: 'A face with closed eyes in a red and yellow shape, on black',
     tracks: [track('Queen', '5:34')],
     credits: [
-      ['Stefanos Marnerides', 'vocals, guitar'],
-      ['Andreas Matheou', 'guitar, backing vocals, producer, recording, mix'],
-      ['Iacovos Stylianides', 'drums'],
-      ['Pavlos Papadopoulos', 'bass'],
-      ['Andy Walter, Abbey Road Studios, London', 'mastering'],
+      ['stefanos', ['vocals', 'guitar']],
+      ['andreas', ['guitar', 'backing', 'producer', 'recording', 'mix']],
+      ['iacovos', ['drums']],
+      ['pavlos', ['bass']],
+      ['andy', ['mastering']],
     ],
     player: 'track=3746039340',
     links: {
@@ -59,27 +55,24 @@ export const releases: Release[] = [
       'Amazon Music': 'https://music.amazon.com/albums/B0C69TXD2N',
       YouTube: 'https://www.youtube.com/watch?v=gGmTIY2VqSc',
     },
-    buy: [{ what: 'Download', from: '$0.99' }],
+    buy: [{ what: 'download', from: '$0.99' }],
   },
   {
     slug: 'what-color-is-the-rain',
     title: 'What Color Is the Rain',
-    kind: 'Single',
+    kind: 'single',
     date: '2023-05-18',
     paper: 'var(--white)',
     night: true,
-    about:
-      'A marching beat that ends very loud. It’s a song about standing up to the chaos, and stopping for a minute to listen.',
     cover: rain,
-    alt: 'A dark blue storm cloud on top of an electricity pylon, in a violet sky',
     tracks: [track('What Color Is the Rain', '4:45')],
     credits: [
-      ['Stefanos Marnerides', 'vocals, guitar'],
-      ['Andreas Matheou', 'guitar, backing vocals, producer, recording, mix'],
-      ['Iacovos Stylianides', 'drums'],
-      ['Pavlos Papadopoulos', 'bass'],
-      ['Mikaella Tsangari', 'backing vocals'],
-      ['Andy Walter, Abbey Road Studios, London', 'mastering'],
+      ['stefanos', ['vocals', 'guitar']],
+      ['andreas', ['guitar', 'backing', 'producer', 'recording', 'mix']],
+      ['iacovos', ['drums']],
+      ['pavlos', ['bass']],
+      ['mikaella', ['backing']],
+      ['andy', ['mastering']],
     ],
     player: 'track=614559335',
     links: {
@@ -91,18 +84,15 @@ export const releases: Release[] = [
       'Amazon Music': 'https://music.amazon.com/albums/B0C3MSN41F',
       YouTube: 'https://www.youtube.com/watch?v=AJAeO82v9SU',
     },
-    buy: [{ what: 'Download', from: '$0.99' }],
+    buy: [{ what: 'download', from: '$0.99' }],
   },
   {
     slug: 'magic-beans',
     title: 'Magic Beans',
-    kind: 'Album',
+    kind: 'album',
     date: '2020-09-30',
     paper: 'var(--green)',
-    about:
-      'The second album, and the first as a quartet. Recorded and mixed in 2020 at Hot Soap Studios, with guitarist Andreas Matheou producing.',
     cover: magicBeans,
-    alt: 'A nerve cell with long branches that glow in the dark',
     tracks: [
       track('Would You Blink', '3:45'),
       track('October Song', '5:57'),
@@ -117,10 +107,10 @@ export const releases: Release[] = [
       track('The Mist', '4:38'),
     ],
     credits: [
-      ['Stefanos Marnerides', 'vocals, guitar, songs'],
-      ['Andreas Matheou', 'guitar, vocals, producer'],
-      ['Iacovos Stylianides', 'drums'],
-      ['Pavlos Papadopoulos', 'bass'],
+      ['stefanos', ['vocals', 'guitar', 'songs']],
+      ['andreas', ['guitar', 'vocals', 'producer']],
+      ['iacovos', ['drums']],
+      ['pavlos', ['bass']],
     ],
     player: 'album=889793780',
     links: {
@@ -132,20 +122,17 @@ export const releases: Release[] = [
         'https://www.youtube.com/playlist?list=PLsuhxNQQThTmAz46nTtqdvVfJW0oneYdl',
     },
     buy: [
-      { what: 'CD', from: '$10' },
-      { what: 'Download', from: '$7' },
+      { what: 'cd', from: '$10' },
+      { what: 'download', from: '$7' },
     ],
   },
   {
     slug: 'million',
     title: 'Million',
-    kind: 'Album',
+    kind: 'album',
     date: '2016-11-18',
     paper: 'var(--yellow)',
-    about:
-      'The first album, made by three. Recorded at Fishbone Studios in Larnaca, under what used to be the Barrel House pub. Reboot, Copenhagen, Spring and Enchanting came out as singles first.',
     cover: million,
-    alt: 'An old television in a dark room, with noise on the screen',
     tracks: [
       track('High Low You', '4:28'),
       track('Enchanting', '4:23'),
@@ -160,11 +147,11 @@ export const releases: Release[] = [
       track('Sleep Baby', '6:09'),
     ],
     credits: [
-      ['Stefanos Marnerides', 'vocals, guitar, songs, co-producer'],
-      ['Iacovos Stylianides', 'drums'],
-      ['Stephanos Nicolaou', 'bass'],
-      ['Marios Hadjikos', 'recording, co-producer, mix'],
-      ['George Shilling', 'cello on Spring and Sleep Baby'],
+      ['stefanos', ['vocals', 'guitar', 'songs', 'coproducer']],
+      ['iacovos', ['drums']],
+      ['stephanos', ['bass']],
+      ['marios', ['recording', 'coproducer', 'mix']],
+      ['george', ['cello']],
     ],
     player: 'album=2226942520',
     links: {
@@ -172,14 +159,14 @@ export const releases: Release[] = [
       'Apple Music': 'https://music.apple.com/us/album/million/1171446456',
     },
     buy: [
-      { what: 'CD', from: '$10' },
-      { what: 'Download', from: '$7' },
+      { what: 'cd', from: '$10' },
+      { what: 'download', from: '$7' },
     ],
   },
 ];
 
-export const month = (date: string) =>
-  new Date(date).toLocaleDateString('en-GB', {
+export const month = (date: string, lang: string) =>
+  new Date(date).toLocaleDateString(lang, {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',

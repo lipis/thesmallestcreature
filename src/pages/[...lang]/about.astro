@@ -1,80 +1,59 @@
 ---
-import Creature from '../components/Creature.astro';
-import Flamingo from '../components/Flamingo.astro';
-import Photo from '../components/Photo.astro';
-import Shoe from '../components/Shoe.astro';
-import Title from '../components/Title.astro';
-import { photos } from '../data/photos';
-import { members, shows, to } from '../data/site';
-import Page from '../layouts/Page.astro';
+import Creature from '../../components/Creature.astro';
+import Flamingo from '../../components/Flamingo.astro';
+import Links from '../../components/Links.astro';
+import Photo from '../../components/Photo.astro';
+import Shoe from '../../components/Shoe.astro';
+import Title from '../../components/Title.astro';
+import { members } from '../../data/site';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
 
-const story = [
-  [
-    '2007',
-    'It is only a name, for the small gigs of Stefanos in New York and the demos made in Brooklyn.',
-  ],
-  [
-    '2016',
-    'Back home in Larnaca it has grown into a band of three. Stefanos, Iacovos and Stephanos Nicolaou, friends since they were children, make Million.',
-  ],
-  [
-    '2020',
-    'With Pavlos on the bass and Andreas on the guitar the three are now four, and they make Magic Beans.',
-  ],
-  [
-    '2023',
-    'Two singles, What Color Is the Rain and Queen, mastered at Abbey Road Studios in London.',
-  ],
-  ['2026', 'A place on the line-up of the Fengaros Festival.'],
-];
+export const getStaticPaths = paths;
+const { text, to, did } = language(Astro.currentLocale);
+const story = Object.entries(text.about.story);
 ---
 
-<Page
-  title="About"
-  description="Four people from Larnaca, Cyprus: Stefanos Marnerides, Pavlos Papadopoulos, Iacovos Stylianides and Andreas Matheou."
->
-  <Title text="About" wide={3.34} at={1.73}>
-    Four people, eight legs, one creature. We are from Larnaca, Cyprus, and we
-    play alternative rock with its roots in the 1990s.
-  </Title>
+<Page title={text.nav.about} description={text.about.description}>
+  <Title text={text.nav.about}>{text.about.lead}</Title>
 
   <section class="who">
-    <h2>Whose legs are whose</h2>
+    <h2>{text.about.legs}</h2>
     <Creature />
     <ul>
-      {members.map(({ name, plays }, i) => (
+      {members.map((member, i) => (
         <li>
           <svg class="shoe" viewBox="-12 -24 42 36" aria-hidden="true">
             <Shoe pair={i} />
           </svg>
-          <h3 class="big">{name}</h3>
-          <p>{plays}</p>
+          <h3 class="big">{text.people[member[0]]}</h3>
+          <p>{did(member)}</p>
         </li>
       ))}
     </ul>
   </section>
 
-  <Photo photo={photos.wide}>The top half of the creature.</Photo>
+  <Photo name="wide">{text.about.half}</Photo>
 
   <section>
-    <h2>How it grew</h2>
+    <h2>{text.about.grew}</h2>
     <ol class="story">
-      {story.map(([year, text], i) => (
+      {story.map(([year, news], i) => (
         <li style={`--age: ${i / (story.length - 1)}`}>
           <h3 class="big">
             {year}
             <Creature />
           </h3>
-          <p>{text}</p>
+          <p>{news}</p>
         </li>
       ))}
     </ol>
   </section>
 
   <section>
-    <h2>Seen live</h2>
+    <h2>{text.about.live}</h2>
     <ul class="shows">
-      {shows.map(({ stage, place, when }) => (
+      {text.about.shows.map(([stage, place, when]) => (
         <li>
           <strong>{stage}</strong>
           <span>{place}</span>
@@ -83,23 +62,17 @@ const story = [
       ))}
     </ul>
     <p>
-      Do you have a stage? <a href={to('contact')}>Write to us</a>.
+      <Links text={text.about.stage} to={[to('contact')]} />
     </p>
   </section>
 
-  <Photo photo={photos.stage}>
-    It gets even smaller from the back row. August 2017.
-  </Photo>
+  <Photo name="stage">{text.about.back}</Photo>
 
   <section class="why paper" style="--paper: var(--blue)">
     <div>
-      <h2>Why the flamingo?</h2>
-      <p>
-        Every winter flamingos come to the salt lake of Larnaca. They are pink
-        because of what they eat there: brine shrimp and algae, far too small to
-        see from the road.
-      </p>
-      <p class="big">Something very small can colour something very big</p>
+      <h2>{text.about.flamingo}</h2>
+      <p>{text.about.lake}</p>
+      <p class="big">{text.about.pink}</p>
     </div>
     <Flamingo />
   </section>
@@ -118,7 +91,7 @@ const story = [
 
   .who li {
     display: grid;
-    grid-template-columns: 96px 1fr;
+    grid-template-columns: min(22vw, 96px) 1fr;
     align-items: center;
     column-gap: 20px;
     padding: 14px 0;
@@ -131,13 +104,18 @@ const story = [
 
   .who h3 {
     align-self: end;
-    font-size: clamp(26px, 3.6vw, 60px);
-    line-height: 0.9;
+    font-size: min(6.6vw, 40px);
+    line-height: var(--tight);
+    word-break: keep-all;
   }
 
   .who li p {
     align-self: start;
     margin-top: 6px;
+  }
+
+  .who li p::first-letter {
+    text-transform: uppercase;
   }
 
   /* Point at a name or at a leg to see who it belongs to. */
@@ -223,7 +201,7 @@ const story = [
   .why .big {
     margin-top: 0.5em;
     font-size: clamp(44px, 5.2vw, 100px);
-    line-height: 0.86;
+    line-height: var(--tight);
   }
 
   @media (min-width: 900px) {
@@ -234,6 +212,10 @@ const story = [
 
     .who h2 {
       grid-column: 1 / -1;
+    }
+
+    .who h3 {
+      font-size: min(3.6vw, 60px);
     }
 
     .story li {

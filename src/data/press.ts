@@ -1,8 +1,12 @@
 export interface Quote {
   by: string;
   href: string;
-  // Word for word from the article.
+  // Word for word from the article, so it isn't translated.
   text: string;
+  // About the voice of Stefanos and not the whole band.
+  voice?: true;
+  // Quotes that aren't in English are only on the pages in their language.
+  lang?: string;
 }
 
 // By record. Every link was opened and every quote found in its article in
@@ -15,6 +19,12 @@ export const press: Record<string, Quote[]> = {
       by: 'Cyprus Mail, 2026',
       href: 'https://cyprus-mail.com/2026/06/24/fengaros-festival-returns-in-all-its-glory',
       text: 'hypnotic',
+    },
+    {
+      by: 'INK, 2022',
+      href: 'https://ink.com/articles/86485/smallest-creature-theloyme-na-timoyme-ti-moysiki',
+      text: 'ξεχωρίζει για τις σαγηνευτικές του μελωδίες',
+      lang: 'el',
     },
     {
       by: 'Europavox, 2023',
@@ -110,9 +120,10 @@ export const press: Record<string, Quote[]> = {
       text: 'stunning, beautifully produced and incredibly worthwhile',
     },
     {
-      by: 'Paste, on the voice of Stefanos Marnerides',
+      by: 'Paste',
       href: 'https://www.pastemagazine.com/articles/2016/09/the-smallest-creature-share-reboot.html',
       text: 'like a dose of heaven',
+      voice: true,
     },
     {
       by: 'Indie Band Guru',

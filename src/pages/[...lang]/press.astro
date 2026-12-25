@@ -1,0 +1,52 @@
+---
+import Links from '../../components/Links.astro';
+import Quotes from '../../components/Quotes.astro';
+import Title from '../../components/Title.astro';
+import { press } from '../../data/press';
+import { releases } from '../../data/releases';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
+
+export const getStaticPaths = paths;
+const { text, to } = language(Astro.currentLocale);
+---
+
+<Page title={text.nav.press} description={text.press.description}>
+  <Title text={text.nav.press}>
+    <Links text={text.press.lead} to={[to('epk')]} />
+  </Title>
+
+  <section>
+    <h2>{text.press.band}</h2>
+    <Quotes quotes={press.band} />
+  </section>
+
+  {releases.map(({ slug, title, paper, night }) => (
+    <section
+      class="paper"
+      style={`--paper: ${paper}`}
+      data-night={night}
+      id={slug}
+    >
+      <h2>
+        <a href={to(slug)}>{title}</a>
+      </h2>
+      <Quotes quotes={press[slug]} />
+      {slug === 'magic-beans' && (
+        <p>
+          <Links
+            text={text.press.beans}
+            to={['http://bigtakeover.com/top-ten/JenDanDecember72020']}
+          />
+        </p>
+      )}
+    </section>
+  ))}
+</Page>
+
+<style>
+  p {
+    max-width: 34em;
+    margin-top: clamp(36px, 4.5vw, 72px);
+  }
+</style>

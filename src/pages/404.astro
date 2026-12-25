@@ -1,16 +1,32 @@
 ---
+import Links from '../components/Links.astro';
 import Title from '../components/Title.astro';
-import { to } from '../data/site';
 import Page from '../layouts/Page.astro';
+import { language, languages } from '../text';
+
+const { text } = language(Astro.currentLocale);
 ---
 
 <Page
-  title="Not found"
-  description="This page is too small to find."
+  title={text.lost.title}
+  description={text.lost.title}
   paper="var(--yellow)"
 >
-  <Title text="404" wide={2.2} at={0.97} tall>
-    This page is too small to find. Or it was never here.
-    <a href={to()}>Go home</a>
+  <Title text="404">
+    {Object.entries(languages).map(([locale, { lang, lost }]) => (
+      <p lang={lang}>
+        <Links text={lost.text} to={[language(locale).to()]} />
+      </p>
+    ))}
   </Title>
 </Page>
+
+<style>
+  p {
+    font-size: max(18px, 0.7em);
+  }
+
+  p + p {
+    margin-top: 0.7em;
+  }
+</style>

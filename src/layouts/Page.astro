@@ -1,9 +1,16 @@
 ---
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource/gasoek-one/latin.css';
 import '../styles/global.css';
-import bigFont from '@fontsource/gasoek-one/files/gasoek-one-latin-400-normal.woff2?url';
-import { band, email, follow, listen, nav, to } from '../data/site';
+import cyrillic from '@fontsource-variable/commissioner/files/commissioner-cyrillic-volm-normal.woff2?url';
+import greek from '@fontsource-variable/commissioner/files/commissioner-greek-volm-normal.woff2?url';
+import japanese from '@fontsource/dela-gothic-one/index.css?url';
+import latin from '@fontsource/gasoek-one/files/gasoek-one-latin-400-normal.woff2?url';
+import Links from '../components/Links.astro';
+import { band, email, follow, listen } from '../data/site';
+import { language, languages } from '../text';
+import { measure } from '../text/measure';
 
 interface Props {
   title?: string;
@@ -13,37 +20,68 @@ interface Props {
   night?: boolean;
 }
 const { title, description, image = 'og', paper, night } = Astro.props;
-const url = (path: string) => new URL(path, Astro.site).href;
-const path = Astro.url.pathname.replace(/\/?$/, '/');
+const locale = Astro.currentLocale!;
+const { text, to } = language(locale);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// The name of the page, the same in every language. The one for wrong addresses
+// exists only once, so its languages lead home.
+const here = Astro.url.pathname.slice(to().length).replace(/^404|\/$/g, '');
+
+const letters = { el: greek, ru: cyrillic }[locale];
+
+// The menus are as wide as their longest word, with room for a small one.
+const widest = (words: string[], room = 0) =>
+  Math.max(...words.map((word) => measure(word).wide)) + room;
 
 // Only the band's own address belongs in search results, not the preview.
 const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={text.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title ? `${title} | ${band}` : band}</title>
     <meta name="description" content={description} />
     {!live && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={url(path)} />
-    <link rel="icon" href={`${to()}favicon.svg`} type="image/svg+xml" />
-    <link rel="apple-touch-icon" href={`${to()}apple-touch-icon.png`} />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(locale, here)} />
+    {Object.keys(languages).map((other) => (
+      <link
+        rel="alternate"
+        hreflang={other}
+        href={getAbsoluteLocaleUrl(other, here)}
+      />
+    ))}
     <link
-      rel="preload"
-      href={bigFont}
-      as="font"
-      type="font/woff2"
-      crossorigin
+      rel="alternate"
+      hreflang="x-default"
+      href={getAbsoluteLocaleUrl('en', here)}
     />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    {[latin, letters].map(
+      (font) =>
+        font && (
+          <link
+            rel="preload"
+            href={font}
+            as="font"
+            type="font/woff2"
+            crossorigin
+          />
+        ),
+    )}
+    {locale === 'ja' && <link rel="stylesheet" href={japanese} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={band} />
     <meta property="og:title" content={title ?? band} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={url(path)} />
-    <meta property="og:image" content={url(`${to()}${image}.png`)} />
+    <meta property="og:url" content={getAbsoluteLocaleUrl(locale, here)} />
+    <meta
+      property="og:image"
+      content={new URL(`${base}${image}.png`, Astro.site).href}
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -51,7 +89,7 @@ const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
   </head>
   <body style={paper && `--paper: ${paper}`} data-night={night}>
     <a class="skip" href="#main">
-      Skip to content
+      {text.skip}
     </a>
     <header>
       {title && (
@@ -59,19 +97,56 @@ const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
           {band}
         </a>
       )}
-      <button class="menu" popovertarget="nav">
-        Menu
-      </button>
-      <nav id="nav" popover aria-label="Pages">
-        <button class="menu" popovertarget="nav">
-          Close
+      <nav
+        id="pages"
+        popover
+        aria-label={text.pages}
+        style={`--wide: ${widest(Object.values(text.nav))}`}
+      >
+        <button class="menu" popovertarget="pages">
+          {text.close}
         </button>
-        {nav.map(([label, page]) => (
-          <a
-            href={to(page)}
-            aria-current={path === to(page) ? 'page' : undefined}
-          >
+        {Object.entries(text.nav).map(([page, label]) => (
+          <a href={to(page)} aria-current={page === here ? 'page' : undefined}>
             {label}
+          </a>
+        ))}
+      </nav>
+      <button
+        class="menu language"
+        popovertarget="languages"
+        aria-label={`${text.languages}: ${text.name}`}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+          <path d="M2 12h20" />
+        </svg>
+        <span>{text.name}</span>
+      </button>
+      <button class="menu" popovertarget="pages">
+        {text.menu}
+      </button>
+      <nav
+        id="languages"
+        popover
+        aria-label={text.languages}
+        style={`--wide: ${widest(
+          Object.values(languages).map(({ name }) => name),
+          1,
+        )}`}
+      >
+        <button class="menu" popovertarget="languages">
+          {text.close}
+        </button>
+        {Object.entries(languages).map(([other, { name, country, lang }]) => (
+          <a
+            href={getRelativeLocaleUrl(other, here)}
+            lang={lang}
+            hreflang={lang}
+            aria-current={other === locale ? 'page' : undefined}
+          >
+            {name} {country && <small>{country}</small>}
           </a>
         ))}
       </nav>
@@ -82,7 +157,7 @@ const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
     </main>
 
     <footer>
-      <h2>Listen on</h2>
+      <h2>{text.listen}</h2>
       <ul class="listen big">
         {Object.entries(listen).map(([label, href]) => (
           <li>
@@ -102,15 +177,15 @@ const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
           ))}
         </ul>
         <p>
-          Made with ❤️ by <a href="https://lipis.dev">Lipis</a>
+          <Links text={text.made} to={['https://lipis.dev']} />
         </p>
       </div>
       {!live && (
         <p class="draft">
-          This is a draft. You can find the band at{' '}
-          <a href="https://www.thesmallestcreature.com">
-            thesmallestcreature.com
-          </a>
+          <Links
+            text={text.draft}
+            to={['https://www.thesmallestcreature.com']}
+          />
         </p>
       )}
     </footer>

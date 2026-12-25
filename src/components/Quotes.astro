@@ -1,21 +1,29 @@
 ---
 // The shorter the quote, the bigger the letters.
 import type { Quote } from '../data/press';
+import { language } from '../text';
 
 interface Props {
   quotes: Quote[];
 }
+const { text: words } = language(Astro.currentLocale);
+const quotes = Astro.props.quotes.filter(
+  ({ lang = words.lang }) => lang === words.lang,
+);
 ---
 
 <ul>
-  {Astro.props.quotes.map(({ by, href, text }) => (
+  {quotes.map(({ by, href, text, voice, lang = 'en' }) => (
     <li>
       <figure>
-        <blockquote class="big" style={`--letters: ${text.length}`}>
-          “{text}”
+        <blockquote class="big" lang={lang} style={`--letters: ${text.length}`}>
+          {lang === 'el' ? `«${text}»` : `“${text}”`}
         </blockquote>
         <figcaption>
-          <a href={href}>{by}</a>
+          <a href={href}>
+            {by}
+            {voice && words.comma + words.press.voice}
+          </a>
         </figcaption>
       </figure>
     </li>
@@ -37,7 +45,7 @@ interface Props {
     padding-left: 0.4em;
     text-indent: -0.4em;
     font-size: clamp(30px, calc(230cqi / (var(--letters) + 9)), 14cqi);
-    line-height: 0.92;
+    line-height: var(--tight);
     text-wrap: balance;
   }
 

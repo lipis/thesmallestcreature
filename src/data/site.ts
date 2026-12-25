@@ -1,17 +1,10 @@
+import type { Words } from '../text/en';
+
+// Who did what. The names and the words are in src/text.
+export type Credit = [keyof Words['people'], (keyof Words['roles'])[]];
+
 export const band = 'The smallest Creature';
 export const email = 'mail@thesmallestcreature.com';
-
-// Label and address. The addresses are the ones the band's site always had, so
-// old links keep working.
-export const nav = [
-  ['Music', 'discography'],
-  ['Videos', 'videos'],
-  ['About', 'about'],
-  ['Press', 'press'],
-  ['Shop', 'shop'],
-  ['Contact', 'contact'],
-  ['EPK', 'epk'],
-];
 
 export const listen = {
   Spotify: 'https://open.spotify.com/artist/1X6ZqicWI2d8jfR011kRA5',
@@ -31,36 +24,9 @@ export const follow = {
 };
 
 // In the order of the creature's legs, from the middle out.
-export const members = [
-  { name: 'Stefanos Marnerides', plays: 'Vocals, guitar' },
-  { name: 'Pavlos Papadopoulos', plays: 'Bass' },
-  { name: 'Iacovos Stylianides', plays: 'Drums' },
-  { name: 'Andreas Matheou', plays: 'Guitar, backing vocals' },
+export const members: Credit[] = [
+  ['stefanos', ['vocals', 'guitar']],
+  ['pavlos', ['bass']],
+  ['iacovos', ['drums']],
+  ['andreas', ['guitar', 'backing']],
 ];
-
-export const shows = [
-  {
-    stage: 'Fengaros Festival',
-    place: 'Petrides Farm Park, Marki',
-    when: 'Summer 2026',
-  },
-  {
-    stage: 'Needle Festival',
-    place: 'Zouchouri Square, Larnaca',
-    when: 'May 2024',
-  },
-  {
-    stage: 'Savino Live',
-    place: 'Larnaca, with Dzingovic',
-    when: 'May 2023',
-  },
-  {
-    stage: 'Savino Live',
-    place: 'Larnaca, with the new Magic Beans',
-    when: 'July 2021',
-  },
-];
-
-// Links inside the site. The preview on GitHub Pages lives in a folder.
-export const to = (page = '') =>
-  import.meta.env.BASE_URL.replace(/\/?$/, '/') + (page && `${page}/`);

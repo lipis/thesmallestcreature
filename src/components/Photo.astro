@@ -1,15 +1,17 @@
 ---
 import { Image } from 'astro:assets';
-import type { Photo } from '../data/photos';
+import { photos, type Photo } from '../data/photos';
+import { language } from '../text';
 
 interface Props {
-  photo: Photo;
+  name: keyof typeof photos;
   // For black and white photos: printed on the paper of the page, with the sky
   // fading into it.
   print?: boolean;
 }
-const { photo, print } = Astro.props;
-const { image, alt, by, focus } = photo;
+const { name, print } = Astro.props;
+const { image, by, focus }: Photo = photos[name];
+const { text } = language(Astro.currentLocale);
 ---
 
 <figure class:list={{ print, focus }} style={focus && `--focus: ${focus}`}>
@@ -18,12 +20,12 @@ const { image, alt, by, focus } = photo;
       src={image}
       widths={[640, 1280, 1920, 2880]}
       sizes={focus ? '(max-width: 760px) 190vw, 100vw' : '100vw'}
-      alt={alt}
+      alt={text.photos[name]}
     />
   </div>
   <figcaption>
     <slot />
-    {by && ` Photo: ${by}`}
+    {by && ` ${text.photo}${by}`}
   </figcaption>
 </figure>
 
