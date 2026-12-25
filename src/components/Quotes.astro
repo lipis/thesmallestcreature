@@ -1,0 +1,58 @@
+---
+// The shorter the quote, the bigger the letters.
+import type { Quote } from '../data/press';
+
+interface Props {
+  quotes: Quote[];
+}
+---
+
+<ul>
+  {Astro.props.quotes.map(({ by, href, text }) => (
+    <li>
+      <figure>
+        <blockquote class="big" style={`--letters: ${text.length}`}>
+          “{text}”
+        </blockquote>
+        <figcaption>
+          <a href={href}>{by}</a>
+        </figcaption>
+      </figure>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: clamp(36px, 4.5vw, 72px) 4vw;
+  }
+
+  li {
+    container-type: inline-size;
+  }
+
+  /* The opening quote hangs in the margin. */
+  blockquote {
+    padding-left: 0.4em;
+    text-indent: -0.4em;
+    font-size: clamp(30px, calc(230cqi / (var(--letters) + 9)), 14cqi);
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  figcaption {
+    margin-top: 14px;
+  }
+
+  @media (min-width: 900px) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* With an odd number of quotes the first one takes the whole row. */
+    li:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

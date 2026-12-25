@@ -1,0 +1,72 @@
+---
+import type { Video } from '../data/videos';
+import { releases } from '../data/releases';
+import Embed from './Embed.astro';
+
+interface Props {
+  video: Video;
+}
+const { title, kind, id, slug } = Astro.props.video;
+const { paper } = releases.find((release) => release.slug === slug)!;
+---
+
+<div class="video" style={`--paper: ${paper}; --letters: ${title.length}`}>
+  <Embed
+    href={`https://www.youtube.com/watch?v=${id}`}
+    player={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
+    title={title}
+  >
+    <span class="big">{title}</span>
+    <span class="kind">{kind}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 2.5v19L22 12Z"></path>
+    </svg>
+  </Embed>
+</div>
+
+<style is:global>
+  /* The negative of the page, like a screen in a dark room. */
+  .video {
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    background: light-dark(var(--black), var(--paper));
+    color: light-dark(var(--paper), var(--black));
+  }
+
+  .video .embed {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 5cqi;
+    text-decoration: none;
+  }
+
+  .video .big {
+    display: block;
+    font-size: clamp(11.5cqi, calc(130cqi / var(--letters)), 21cqi);
+    line-height: 0.86;
+    text-wrap: balance;
+  }
+
+  .video .kind {
+    position: absolute;
+    left: 5cqi;
+    bottom: 4.4cqi;
+    font-size: max(17px, 3cqi);
+  }
+
+  .video svg {
+    position: absolute;
+    right: 5cqi;
+    bottom: 5cqi;
+    width: 13cqi;
+    fill: currentColor;
+    transition: scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+
+  .video a:hover svg {
+    scale: 1.25;
+  }
+</style>

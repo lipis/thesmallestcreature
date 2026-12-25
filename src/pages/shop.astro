@@ -1,0 +1,48 @@
+---
+import Photo from '../components/Photo.astro';
+import Sleeve from '../components/Sleeve.astro';
+import Title from '../components/Title.astro';
+import { photos } from '../data/photos';
+import { releases } from '../data/releases';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Shop"
+  description="CDs and downloads by The smallest Creature, straight from the band on Bandcamp."
+  paper="var(--violet)"
+>
+  <Title text="Shop" wide={2.82} at={1.64}>
+    Straight from the band. You buy on Bandcamp, and the CDs come with the
+    download.
+  </Title>
+
+  <ul class="sleeves" style="--sleeve: 240px">
+    {releases.map((release) => (
+      <Sleeve release={release}>
+        <ul class="buy">
+          {release.buy.map(({ what, from }) => (
+            <li>
+              <a class="button" href={release.links.Bandcamp}>
+                {what}, from {from}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Sleeve>
+    ))}
+  </ul>
+
+  <Photo photo={photos.container} print>
+    The shipping department.
+  </Photo>
+</Page>
+
+<style>
+  .buy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+</style>

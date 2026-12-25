@@ -1,0 +1,37 @@
+---
+// A record in a list: its cover and what goes under it.
+import type { Release } from '../data/releases';
+import { to } from '../data/site';
+import Cover from './Cover.astro';
+
+interface Props {
+  release: Release;
+}
+const { release } = Astro.props;
+---
+
+<li>
+  <a href={to(release.slug)}>
+    <Cover release={release} />
+    <h2>{release.title}</h2>
+  </a>
+  <p>
+    {release.kind}, {release.date.slice(0, 4)}
+  </p>
+  <slot />
+</li>
+
+<style>
+  a {
+    text-decoration: none;
+  }
+
+  a:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 0.1em;
+  }
+
+  h2 {
+    margin-top: 14px;
+  }
+</style>

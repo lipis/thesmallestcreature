@@ -1,0 +1,41 @@
+---
+import Title from '../components/Title.astro';
+import Video from '../components/Video.astro';
+import { videos } from '../data/videos';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Videos"
+  description="Music videos and lyric videos by The smallest Creature, from Queen back to Reboot."
+  night
+>
+  <Title text="Videos" wide={3.74} at={1.98}>
+    Eight music videos and two lyric videos, from Queen back to Reboot.
+  </Title>
+
+  <div class="videos">
+    {videos.map((video) => (
+      <Video video={video} />
+    ))}
+  </div>
+</Page>
+
+<style>
+  .videos {
+    display: grid;
+    gap: 2vw;
+    padding: 0 var(--gutter) 4.5vw;
+  }
+
+  @media (min-width: 900px) {
+    .videos {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* The newest and the oldest take the whole row. */
+    .videos > :global(:is(:first-child, :last-child)) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

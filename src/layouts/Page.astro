@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource/gasoek-one/latin.css';
+import '../styles/global.css';
+import bigFont from '@fontsource/gasoek-one/files/gasoek-one-latin-400-normal.woff2?url';
+import { band, email, follow, listen, nav, to } from '../data/site';
+
+interface Props {
+  title?: string;
+  description: string;
+  image?: string;
+  paper?: string;
+  night?: boolean;
+}
+const { title, description, image = 'og', paper, night } = Astro.props;
+const url = (path: string) => new URL(path, Astro.site).href;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+
+// Only the band's own address belongs in search results, not the preview.
+const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title ? `${title} | ${band}` : band}</title>
+    <meta name="description" content={description} />
+    {!live && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url(path)} />
+    <link rel="icon" href={`${to()}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${to()}apple-touch-icon.png`} />
+    <link
+      rel="preload"
+      href={bigFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={band} />
+    <meta property="og:title" content={title ?? band} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(path)} />
+    <meta property="og:image" content={url(`${to()}${image}.png`)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body style={paper && `--paper: ${paper}`} data-night={night}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      {title && (
+        <a class="name" href={to()}>
+          {band}
+        </a>
+      )}
+      <button class="menu" popovertarget="nav">
+        Menu
+      </button>
+      <nav id="nav" popover aria-label="Pages">
+        <button class="menu" popovertarget="nav">
+          Close
+        </button>
+        {nav.map(([label, page]) => (
+          <a
+            href={to(page)}
+            aria-current={path === to(page) ? 'page' : undefined}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer>
+      <h2>Listen on</h2>
+      <ul class="listen big">
+        {Object.entries(listen).map(([label, href]) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="small">
+        <ul>
+          <li>
+            <a href={`mailto:${email}`}>{email}</a>
+          </li>
+          {Object.entries(follow).map(([label, href]) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Made with ❤️ by <a href="https://lipis.dev">Lipis</a>
+        </p>
+      </div>
+      {!live && (
+        <p class="draft">
+          This is a draft. You can find the band at{' '}
+          <a href="https://www.thesmallestcreature.com">
+            thesmallestcreature.com
+          </a>
+        </p>
+      )}
+    </footer>
+  </body>
+</html>

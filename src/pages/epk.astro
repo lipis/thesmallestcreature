@@ -1,0 +1,225 @@
+---
+import { Image } from 'astro:assets';
+import Copy from '../components/Copy.astro';
+import Quotes from '../components/Quotes.astro';
+import Songs from '../components/Songs.astro';
+import Title from '../components/Title.astro';
+import { photos, type Photo } from '../data/photos';
+import { press } from '../data/press';
+import { releases, songs } from '../data/releases';
+import { band, email, members, to } from '../data/site';
+import Page from '../layouts/Page.astro';
+
+const bios = [
+  'The smallest Creature is an alternative rock quartet from Larnaca, Cyprus.',
+  'The smallest Creature is an alternative rock quartet from Larnaca, Cyprus: Stefanos Marnerides (vocals, guitar), Andreas Matheou (guitar, backing vocals), Pavlos Papadopoulos (bass) and Iacovos Stylianides (drums). The band has released two albums, Million (2016) and Magic Beans (2020), and two singles, What Color Is the Rain and Queen (2023).',
+  'The smallest Creature began around 2007 as the name Stefanos Marnerides used for small gigs in New York and demos recorded in Brooklyn. Back home in Larnaca, Cyprus, it became a band with childhood friends Iacovos Stylianides on drums and Stephanos Nicolaou on bass. The three of them recorded the first album, Million (2016), at Fishbone Studios, under what used to be a pub. With Pavlos Papadopoulos on bass and Andreas Matheou on guitar the trio became a quartet. Andreas produced the second album, Magic Beans (2020), and the singles What Color Is the Rain and Queen (2023), which were mastered by Andy Walter at Abbey Road Studios in London. The songs go from slow and melancholic to fuzzy punk, with roots in the alternative rock of the 1990s. In 2026 the band was on the line-up of the Fengaros Festival in Cyprus.',
+];
+const first = [
+  'Would You Blink',
+  'Queen',
+  'What Color Is the Rain',
+  'Glow',
+  'Reboot',
+];
+
+// Two rows of photos and one of covers.
+const pictures = [
+  Object.entries<Photo>(photos).map(([name, { image, alt, year, by }]) => ({
+    image,
+    alt,
+    label: by ? `${year}, by ${by}` : year,
+    file: `${name} ${year}${by ? `, photo by ${by}` : ''}`,
+  })),
+  releases.map(({ cover, alt, title }) => ({
+    image: cover,
+    alt,
+    label: title,
+    file: `cover of ${title}`,
+  })),
+];
+---
+
+<Page
+  title="EPK"
+  description="The press kit of The smallest Creature: a biography in three sizes, photos and covers to download, facts, songs to start with and quotes."
+  paper="var(--white)"
+>
+  <Title text="EPK" wide={2.2} at={0.92} tall>
+    Everything you need to write about us or to put us on a stage.
+  </Title>
+
+  <section>
+    <h2>The band in three sizes</h2>
+    <ul class="bios">
+      {bios.map((bio) => (
+        <li>
+          <p>{bio}</p>
+          <Copy text={bio} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Photos and covers</h2>
+    <p>
+      Pick one to download it. When you use a photo, please name the person who
+      took it.
+    </p>
+    {pictures.map((row) => (
+      <ul class="pictures">
+        {row.map(({ image, alt, label, file }) => (
+          <li style={`--ratio: ${(image.width / image.height).toFixed(3)}`}>
+            <a href={image.src} download={`${band}, ${file}.jpg`}>
+              <Image
+                src={image}
+                widths={[480, 960, 1440]}
+                sizes="auto, (min-width: 760px) 33vw, 95vw"
+                alt={alt}
+              />
+              {label}
+            </a>
+            <br />
+            {image.width} × {image.height}
+          </li>
+        ))}
+      </ul>
+    ))}
+  </section>
+
+  <section>
+    <h2>Facts</h2>
+    <dl>
+      <div>
+        <dt>Name</dt>
+        <dd>The smallest Creature, with a small s</dd>
+      </div>
+      <div>
+        <dt>From</dt>
+        <dd>Larnaca, Cyprus</dd>
+      </div>
+      <div>
+        <dt>Plays</dt>
+        <dd>Alternative rock</dd>
+      </div>
+      <div>
+        <dt>Influences</dt>
+        <dd>R.E.M., Alice in Chains, Radiohead</dd>
+      </div>
+      {members.map(({ name, plays }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{plays}</dd>
+        </div>
+      ))}
+      {releases.map(({ slug, title, kind, date }) => (
+        <div>
+          <dt>
+            <a href={to(slug)}>{title}</a>
+          </dt>
+          <dd>
+            {kind}, {date.slice(0, 4)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="first">
+    <h2>Five songs to start with</h2>
+    <Songs
+      tracks={first.map((title) => songs.find((song) => song.title === title)!)}
+    />
+  </section>
+
+  <section>
+    <h2>What people write</h2>
+    <Quotes quotes={Object.values(press).map(([quote]) => quote)} />
+    <p class="more">
+      <a href={to('press')}>All the quotes</a>
+    </p>
+  </section>
+
+  <section>
+    <h2>Anything else</h2>
+    <p>
+      For bigger pictures, the technical rider, shows or interviews, write to{' '}
+      <a href={`mailto:${email}`}>{email}</a>.
+    </p>
+  </section>
+</Page>
+
+<style>
+  .bios {
+    display: grid;
+    gap: 48px;
+  }
+
+  /* The shorter the text, the bigger the letters. */
+  .bios p {
+    margin-bottom: 20px;
+    max-width: 38em;
+    line-height: 1.4;
+  }
+
+  .bios li:nth-child(1) p {
+    max-width: 18em;
+    font-size: clamp(30px, 5vw, 88px);
+    font-weight: 650;
+    line-height: 1.05;
+  }
+
+  .bios li:nth-child(2) p {
+    max-width: 34em;
+    font-size: clamp(20px, 2.1vw, 32px);
+  }
+
+  @media (min-width: 1000px) {
+    .bios {
+      grid-template-columns: 1fr 1fr;
+      gap: 56px 4vw;
+    }
+
+    .bios li:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* The pictures of a row are equally high and fill the width together. */
+  .pictures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 2vw;
+    margin-top: 28px;
+  }
+
+  .pictures li {
+    flex: var(--ratio) 1 calc(var(--ratio) * 42vw);
+  }
+
+  .pictures img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 8px;
+  }
+
+  @media (min-width: 760px) {
+    .pictures li {
+      flex-basis: calc(var(--ratio) * 14.5vw);
+    }
+  }
+
+  .first {
+    padding-inline: 0;
+  }
+
+  .first h2 {
+    padding-inline: var(--gutter);
+  }
+
+  .more {
+    margin-top: 40px;
+  }
+</style>

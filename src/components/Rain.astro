@@ -1,0 +1,65 @@
+---
+// What Color Is the Rain: a sheet of ink with holes shaped like drops slides
+// over the colours, so each drop has the colour of the place it falls through.
+let seed = 11;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const size = 240;
+const drops = Array.from({ length: 13 }, (_, i) => {
+  const x = Math.round(((i + 0.2 + random() * 0.6) / 13) * size);
+  const long = Math.round(26 + random() * 62);
+  const y = Math.round(random() * (size - long - 8)) + 4;
+  return `M${x} ${y}q4 0 4 ${long}a4 4 0 0 1-8 0q0-${long} 4-${long}Z`;
+}).join('');
+const sheet = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><path fill="#1a080d" fill-rule="evenodd" d="M0 0h${size}v${size}H0Z${drops}"/></svg>`;
+---
+
+<div
+  class="rain"
+  aria-hidden="true"
+  style={`--sheet: url("data:image/svg+xml,${encodeURIComponent(sheet)}")`}
+></div>
+
+<style>
+  .rain {
+    view-transition-name: rain;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    background: var(
+      --rain,
+      linear-gradient(
+        90deg,
+        var(--pink),
+        var(--coral) 22%,
+        var(--yellow) 45%,
+        var(--green) 66%,
+        var(--blue) 84%,
+        var(--violet)
+      )
+    );
+  }
+
+  .rain::before {
+    content: '';
+    position: absolute;
+    inset: -480px -240px;
+    background: var(--sheet);
+    animation: fall 0.7s linear infinite;
+    rotate: 8deg;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(240px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rain::before {
+      animation: none;
+    }
+  }
+</style>

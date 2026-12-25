@@ -1,0 +1,28 @@
+---
+// A black-eyed bean, the everyday bean of Cyprus.
+---
+
+<svg class="bean" viewBox="0 0 120 92" aria-hidden="true">
+  <path d="M34 5C58-3 100 6 113 34 124 60 106 88 80 86 62 84 62 68 46 70 22 72 4 60 4 38 4 20 16 10 34 5Z"></path>
+  <g class="eye">
+    <ellipse cx="62" cy="38" rx="24" ry="19"></ellipse>
+    <ellipse class="look" cx="62" cy="38" rx="9" ry="9"></ellipse>
+  </g>
+</svg>
+
+<style>
+  .bean {
+    display: block;
+    overflow: visible;
+    fill: var(--white);
+  }
+
+  .eye {
+    fill: var(--black);
+  }
+
+  .look {
+    fill: var(--white);
+    translate: calc(var(--x, 0.7) * 11px) calc(var(--y, -0.4) * 7px);
+  }
+</style>

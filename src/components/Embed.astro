@@ -1,0 +1,30 @@
+---
+// A plain link to the record or the video. With JavaScript it opens the player
+// in its place, so nothing loads from other sites before you ask for it.
+interface Props {
+  href: string;
+  player: string;
+  title: string;
+}
+const { href, player, title } = Astro.props;
+---
+
+<a class="embed" href={href} data-player={player} data-title={title}>
+  <slot />
+</a>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.embed')) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.className = 'embed';
+      frame.src = link.dataset.player!;
+      frame.title = link.dataset.title!;
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      link.replaceWith(frame);
+      frame.focus();
+    });
+  }
+</script>

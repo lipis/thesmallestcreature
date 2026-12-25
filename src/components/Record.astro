@@ -1,0 +1,137 @@
+---
+// A record as a full-width poster: its paper, its picture and its big title.
+// On its own page it also holds the player, everywhere else it is a link.
+import { month, type Release } from '../data/releases';
+import { to } from '../data/site';
+import Art from './Art.astro';
+
+interface Props {
+  release: Release;
+}
+const { slug, title, kind, date, paper, night, about } = Astro.props.release;
+const own = Astro.slots.has('default');
+const Box = own ? 'section' : 'a';
+const Title = own ? 'h1' : 'h2';
+---
+
+<Box
+  class:list={['record', 'paper', slug, { own }]}
+  href={own ? undefined : to(slug)}
+  style={`--paper: ${paper}`}
+  data-night={night}
+>
+  <Title class="big" style={`view-transition-name: ${slug}`}>
+    {title}
+  </Title>
+  <p>
+    {kind}, {month(date)}
+  </p>
+  <p class="about">{about}</p>
+  <slot />
+  <div class="art">
+    <Art slug={slug} />
+  </div>
+</Box>
+
+<style is:global>
+  .record {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 44vw;
+    padding: 4vw var(--gutter) 3vw;
+    text-decoration: none;
+  }
+
+  .record:focus-visible {
+    outline-offset: -12px;
+  }
+
+  .record > .big {
+    font: 400 15vw/0.8 'Gasoek One';
+  }
+
+  .record > p {
+    margin-top: 1.8vw;
+    font-size: clamp(20px, 2.1vw, 30px);
+    line-height: 1.3;
+  }
+
+  .record .about {
+    margin-top: auto;
+    padding-top: 1vw;
+    max-width: 24em;
+  }
+
+  /* On its own page it starts at the very top, behind the menu. */
+  .record.own {
+    margin-top: -72px;
+    padding-top: calc(72px + 1vw);
+  }
+
+  .own .rain {
+    mask: linear-gradient(transparent 60px, #000 40%, #000 80%, transparent);
+  }
+
+  /* It stays dry around the words. */
+  .what-color-is-the-rain > p {
+    width: fit-content;
+    background: var(--bg);
+  }
+
+  .record > .art {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  .queen > .art {
+    inset: 4.5vw 8vw auto auto;
+    width: 25vw;
+  }
+
+  .magic-beans > .art {
+    inset: 4vw 4vw auto auto;
+    width: 37vw;
+  }
+
+  .million > .art {
+    left: auto;
+    width: 36vw;
+  }
+
+  @media (max-width: 760px) {
+    .record {
+      min-height: 0;
+      padding-block: 36px 40px;
+    }
+
+    .record > .big {
+      font-size: 24vw;
+    }
+
+    .record .about {
+      margin-top: 20px;
+    }
+
+    .record:not(.what-color-is-the-rain) > .art {
+      position: relative;
+      inset: auto;
+      order: 1;
+      width: 100%;
+      margin-top: 32px;
+    }
+
+    .record.queen > .art {
+      width: 66%;
+      margin-inline: auto;
+    }
+
+    .record.million > .art {
+      width: auto;
+      height: 70vw;
+      margin: 32px calc(-1 * var(--gutter)) -40px;
+    }
+  }
+</style>

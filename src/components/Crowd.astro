@@ -1,0 +1,66 @@
+---
+// Million: a crowd that watches you. One of them is pink.
+---
+
+<canvas class="crowd" aria-hidden="true"></canvas>
+
+<style>
+  .crowd {
+    view-transition-name: crowd;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  const gap = 24;
+  // The same crowd every time: a number from 0 to 1 for each creature.
+  const chance = (i: number) => Math.abs(Math.sin(i * 127.1) * 43758.5453) % 1;
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('.crowd')) {
+    const context = canvas.getContext('2d')!;
+    let look = { x: 0, y: 0 };
+
+    const draw = () => {
+      const { clientWidth, clientHeight } = canvas;
+      canvas.width = clientWidth * devicePixelRatio;
+      canvas.height = clientHeight * devicePixelRatio;
+      context.scale(devicePixelRatio, devicePixelRatio);
+      const style = getComputedStyle(canvas);
+      const columns = Math.ceil(clientWidth / gap) + 1;
+      const count = columns * (Math.ceil(clientHeight / gap) + 1);
+
+      for (let i = 0; i < count; i++) {
+        const row = Math.floor(i / columns);
+        const x = ((i % columns) - (row % 2) / 2) * gap + chance(i) * 9;
+        const y = row * gap + chance(i + 0.5) * 9;
+        const turn = Math.atan2(look.y - y, look.x - x);
+        const size = 7 + chance(i + 0.3) * 6;
+        const dot = (radius: number, reach: number, color: string) => {
+          context.fillStyle = color;
+          context.beginPath();
+          context.arc(
+            x + Math.cos(turn) * reach,
+            y + Math.sin(turn) * reach,
+            radius,
+            0,
+            7,
+          );
+          context.fill();
+        };
+        const pink = i === Math.floor(count * 0.6);
+        dot(size, 0, pink ? style.getPropertyValue('--coral') : style.color);
+        dot(size * 0.42, size * 0.4, style.getPropertyValue('--white'));
+      }
+    };
+
+    new ResizeObserver(draw).observe(canvas);
+    addEventListener('pointermove', ({ clientX, clientY }) => {
+      const { left, top, bottom } = canvas.getBoundingClientRect();
+      if (bottom < 0 || top > innerHeight) return;
+      look = { x: clientX - left, y: clientY - top };
+      requestAnimationFrame(draw);
+    });
+  }
+</script>

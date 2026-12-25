@@ -1,0 +1,47 @@
+---
+// Magic Beans: one bean for each song, as big as the song is long.
+import { releases, seconds } from '../data/releases';
+import Bean from './Bean.astro';
+
+const { tracks } = releases.find(({ slug }) => slug === 'magic-beans')!;
+// Left, top and turn of each bean.
+const places = [
+  [4, 22, -18],
+  [30, 2, 12],
+  [68, 8, 70],
+  [2, 60, 40],
+  [27, 38, -30],
+  [58, 40, 165],
+  [80, 34, -60],
+  [14, 76, 8],
+  [46, 70, 95],
+  [82, 64, 20],
+  [64, 78, -14],
+];
+---
+
+<div class="beans" aria-hidden="true">
+  {tracks.map((track, i) => {
+    const [left, top, turn] = places[i];
+    return (
+      <div
+        style={`left: ${left}%; top: ${top}%; rotate: ${turn}deg; width: ${(seconds(track) / 372) * 34}%`}
+      >
+        <Bean />
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .beans {
+    view-transition-name: beans;
+    position: relative;
+    aspect-ratio: 1;
+  }
+
+  .beans > div {
+    position: absolute;
+    translate: -8% 0;
+  }
+</style>

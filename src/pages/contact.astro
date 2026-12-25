@@ -1,0 +1,85 @@
+---
+import Copy from '../components/Copy.astro';
+import Creature from '../components/Creature.astro';
+import { email, follow, to } from '../data/site';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Contact"
+  description="Write to The smallest Creature for shows, interviews or just to say hello."
+  paper="var(--blue)"
+>
+  <section>
+    <h1>For shows, interviews or just to say hello</h1>
+    <a class="big" href={`mailto:${email}`} aria-label={email}>
+      <span>mail@the</span>
+      <span>smallest</span>
+      <span>creature</span>
+      <span>.com</span>
+      <Creature />
+    </a>
+    <div>
+      <Copy text={email}>Copy the address</Copy>
+      <p>
+        We are also on{' '}
+        {Object.entries(follow).map(([label, href], i) => (
+          <>
+            {i > 0 && ' and '}
+            <a href={href}>{label}</a>
+          </>
+        ))}
+        . If you write about music or book shows, start with the{' '}
+        <a href={to('epk')}>press kit</a>.
+      </p>
+    </div>
+  </section>
+</Page>
+
+<style>
+  section {
+    container-type: inline-size;
+    padding-top: 24px;
+  }
+
+  h1,
+  p {
+    font-size: clamp(20px, 2.1vw, 30px);
+    font-weight: inherit;
+    line-height: 1.3;
+  }
+
+  .big {
+    position: relative;
+    display: block;
+    width: fit-content;
+    margin: 0.12em 0 0.3em;
+    font-size: min(calc(100cqi / 5.32), 23svh);
+    line-height: 0.86;
+    text-decoration: none;
+  }
+
+  span {
+    display: block;
+  }
+
+  .big :global(.creature) {
+    view-transition-name: creature;
+    position: absolute;
+    left: 2.8em;
+    bottom: 0.03em;
+    width: 0.76em;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 40px;
+  }
+
+  p {
+    flex: 1 1 14em;
+    max-width: 34em;
+  }
+</style>
