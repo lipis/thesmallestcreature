@@ -1,6 +1,7 @@
 ---
 import Creature from '../components/Creature.astro';
 import Flamingo from '../components/Flamingo.astro';
+import Photo from '../components/Photo.astro';
 import Quotes from '../components/Quotes.astro';
 import Record from '../components/Record.astro';
 import { press } from '../data/press';
@@ -67,6 +68,10 @@ const data = {
   {releases.map((release) => (
     <Record release={release} />
   ))}
+
+  <Photo>
+    <a href={to('about')}>Who we are</a>.
+  </Photo>
 
   <section>
     <h2>What they write</h2>

@@ -1,11 +1,13 @@
 ---
 import Copy from '../components/Copy.astro';
+import Photo from '../components/Photo.astro';
 import Quotes from '../components/Quotes.astro';
 import Songs from '../components/Songs.astro';
 import Title from '../components/Title.astro';
 import { press } from '../data/press';
 import { releases, songs } from '../data/releases';
 import { email, members, to } from '../data/site';
+import band from '../images/band.jpg';
 import Page from '../layouts/Page.astro';
 
 const bios = [
@@ -42,6 +44,13 @@ const first = [
       ))}
     </ul>
   </section>
+
+  <Photo>
+    <a href={band.src} download="The smallest Creature by Theodora Iacovou.jpg">
+      Download it
+    </a>
+    ({band.width} × {band.height} pixels).
+  </Photo>
 
   <section>
     <h2>Facts</h2>
@@ -99,7 +108,7 @@ const first = [
   <section>
     <h2>Anything else</h2>
     <p>
-      For photos and covers in print size, the technical rider, shows or
+      For more photos, covers in print size, the technical rider, shows or
       interviews, write to <a href={`mailto:${email}`}>{email}</a>.
     </p>
   </section>

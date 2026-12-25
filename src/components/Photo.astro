@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import band from '../images/band.jpg';
+---
+
+<figure>
+  <Image
+    src={band}
+    widths={[640, 1280, 1920, 2880]}
+    sizes="100vw"
+    alt="The four members of the band next to each other in red and blue light, in front of a dark wall"
+  />
+  <figcaption>
+    <slot /> Photo: Theodora Iacovou
+  </figcaption>
+</figure>
+
+<style>
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 100svh;
+    background: var(--black);
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  figcaption {
+    padding: 14px var(--gutter);
+  }
+</style>
