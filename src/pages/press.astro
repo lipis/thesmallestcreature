@@ -1,0 +1,54 @@
+---
+import Quotes from '../components/Quotes.astro';
+import Title from '../components/Title.astro';
+import { press } from '../data/press';
+import { releases } from '../data/releases';
+import { to } from '../data/site';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Press"
+  description="What magazines and blogs write about The smallest Creature, in their own words."
+>
+  <Title text="Press" wide={3.18} at={1.48}>
+    What people write about us, in their own words. Yours can start from the{' '}
+    <a href={to('epk')}>press kit</a>.
+  </Title>
+
+  <section>
+    <h2>The band</h2>
+    <Quotes quotes={press.band} />
+  </section>
+
+  {releases.map(({ slug, title, paper, night }) => (
+    <section
+      class="paper"
+      style={`--paper: ${paper}`}
+      data-night={night}
+      id={slug}
+    >
+      <h2>
+        <a href={to(slug)}>{title}</a>
+      </h2>
+      <Quotes quotes={press[slug]} />
+      {slug === 'magic-beans' && (
+        <p>
+          October Song reached the semi-finals of the International Songwriting
+          Competition, and Glow was number 6 in{' '}
+          <a href="http://bigtakeover.com/top-ten/JenDanDecember72020">
+            the 50 songs of 2020
+          </a>{' '}
+          by Jen Dan of The Big Takeover.
+        </p>
+      )}
+    </section>
+  ))}
+</Page>
+
+<style>
+  p {
+    max-width: 34em;
+    margin-top: clamp(36px, 4.5vw, 72px);
+  }
+</style>

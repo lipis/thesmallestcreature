@@ -1,0 +1,208 @@
+---
+import Embed from '../components/Embed.astro';
+import Quotes from '../components/Quotes.astro';
+import Record from '../components/Record.astro';
+import Songs from '../components/Songs.astro';
+import Video from '../components/Video.astro';
+import { press } from '../data/press';
+import { month, releases } from '../data/releases';
+import { band } from '../data/site';
+import { videos } from '../data/videos';
+import Page from '../layouts/Page.astro';
+
+export const getStaticPaths = () =>
+  releases.map((release, i) => ({
+    params: { release: release.slug },
+    props: { release, next: releases[(i + 1) % releases.length] },
+  }));
+
+const { release, next } = Astro.props;
+const { slug, title, kind, date, player, links, tracks, credits } = release;
+const album = kind === 'Album';
+const filmed = videos.filter((video) => video.slug === slug);
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': album ? 'MusicAlbum' : 'MusicRecording',
+  name: title,
+  byArtist: { '@type': 'MusicGroup', name: band },
+  datePublished: date,
+  url: links.Bandcamp,
+};
+---
+
+<Page
+  title={title}
+  description={`${kind} by ${band}, ${month(date)}. ${release.about}`}
+  image={slug}
+  paper={release.paper}
+  night={release.night}
+>
+  <script
+    is:inline
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(data)}
+  />
+  <Record release={release}>
+    <div class="play">
+      <Embed
+        href={links.Bandcamp}
+        player={`https://bandcamp.com/EmbeddedPlayer/${player}/size=large/bgcol=1a080d/linkcol=ff9aa8/tracklist=false/artwork=small/`}
+        title={`${title} on Bandcamp`}
+      >
+        <span class="button">Listen here</span>
+      </Embed>
+      <ul>
+        {Object.entries(links).map(([label, href]) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    {slug === 'what-color-is-the-rain' && (
+      <label>
+        <input type="color" value="#4cc3ff" />
+        What color is it for you?
+      </label>
+    )}
+  </Record>
+
+  <div class="columns">
+    <section>
+      {album ? (
+        <>
+          <h2>{tracks.length} songs, the longer the bigger</h2>
+          <Songs tracks={tracks} />
+        </>
+      ) : (
+        <Video video={filmed[0]} />
+      )}
+    </section>
+    <section>
+      <h2>Who did what</h2>
+      <dl>
+        {credits.map(([who, what]) => (
+          <div>
+            <dt>{who}</dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+
+  {album && (
+    <section>
+      <h2>To watch</h2>
+      <div class="videos">
+        {filmed.map((video) => (
+          <Video video={video} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section>
+    <h2>What they wrote about it</h2>
+    <Quotes quotes={press[slug].slice(0, 5)} />
+  </section>
+
+  <Record release={next} />
+</Page>
+
+<script>
+  const color = document.querySelector<HTMLInputElement>('[type=color]');
+  color?.addEventListener('input', () =>
+    document
+      .querySelector<HTMLElement>('.own .rain')!
+      .style.setProperty('--rain', color.value),
+  );
+</script>
+
+<style>
+  .play {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 2.4vw;
+    min-height: 120px;
+    max-width: 52vw;
+  }
+
+  .play :global(iframe) {
+    flex: 0 1 460px;
+    height: 120px;
+    border: 0;
+    background: var(--black);
+  }
+
+  .play ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+  }
+
+  .play li {
+    padding-right: 22px;
+    background: var(--bg);
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: fit-content;
+    margin-top: 16px;
+    padding-right: 12px;
+    background: var(--bg);
+    font-size: clamp(20px, 2.1vw, 30px);
+  }
+
+  input {
+    width: 72px;
+    height: 48px;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  dl {
+    display: grid;
+    gap: 16px;
+  }
+
+  dt {
+    font-weight: 650;
+  }
+
+  .videos {
+    display: grid;
+    gap: 2vw;
+  }
+
+  @media (min-width: 900px) {
+    .columns {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+    }
+
+    .videos:has(> :nth-child(2)) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .play {
+      max-width: none;
+      margin-top: 20px;
+    }
+
+    .play :global(iframe) {
+      flex: 1 0 100%;
+    }
+  }
+</style>

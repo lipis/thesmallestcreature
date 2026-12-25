@@ -1,0 +1,292 @@
+/* Black ink on coloured paper: a page or a record picks its --paper, and in the
+   dark the two swap places. */
+:root {
+  color-scheme: light dark;
+  --pink: #ff9aa8;
+  --coral: #ef3f5e;
+  --green: #8fc866;
+  --yellow: #ffc83d;
+  --blue: #4cc3ff;
+  --violet: #a78bfa;
+  --white: #fff6f2;
+  --black: #1a080d;
+  --paper: var(--pink);
+  --gutter: clamp(16px, 2.6vw, 48px);
+}
+
+body,
+.paper {
+  --bg: light-dark(var(--paper), var(--black));
+  --fg: light-dark(var(--black), var(--paper));
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Between two pages the creature walks to its new place and the title of a
+   record moves from the link to the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Set again on every paper, so a night page can hold a record that isn't. */
+.paper {
+  color-scheme: light dark;
+}
+
+[data-night] {
+  color-scheme: dark;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  font:
+    450 18px/1.5 'Atkinson Hyperlegible Next Variable',
+    system-ui,
+    sans-serif;
+}
+
+main {
+  flex: 1;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+p,
+dd {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+h2 {
+  font-size: clamp(20px, 2.1vw, 30px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+section {
+  padding: clamp(40px, 4.5vw, 88px) var(--gutter);
+}
+
+section > h2 {
+  margin-bottom: clamp(20px, 2vw, 36px);
+}
+
+.big {
+  font-family: 'Gasoek One', 'Arial Black', sans-serif;
+  font-weight: 400;
+  line-height: 0.8;
+}
+
+.button {
+  display: inline-block;
+  padding: 14px 28px 15px;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.button:hover {
+  scale: 1.06;
+}
+
+.sleeves {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(var(--sleeve, 150px), 21%), 1fr)
+  );
+  gap: 32px 2vw;
+  padding: 0 var(--gutter) clamp(24px, 3vw, 48px);
+}
+
+.skip {
+  position: absolute;
+  z-index: 3;
+  padding: 12px var(--gutter);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+/* The menu is a row on a wide screen and a full page on a phone. */
+header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px 28px;
+  min-height: 72px;
+  padding: 0 var(--gutter);
+}
+
+header .name {
+  font: 400 22px/1 'Gasoek One';
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+}
+
+nav a {
+  padding: 10px 0;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a[aria-current] {
+  text-decoration: underline;
+}
+
+nav[popover] {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.menu {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .menu {
+    display: block;
+    margin-left: auto;
+    padding: 9px 18px 10px;
+    border-radius: 99px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  nav[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  nav:popover-open {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 14px var(--gutter) 24px;
+    background: var(--fg);
+    color: var(--bg);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  nav:popover-open .menu {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  nav:popover-open a {
+    padding: 0;
+    font: 400 min(11.5svh, 20.5vw) / 0.9 'Gasoek One';
+  }
+}
+
+footer {
+  padding: clamp(40px, 4.5vw, 88px) var(--gutter) 28px;
+  background: var(--black);
+  color: var(--paper);
+}
+
+footer .listen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18em 0.32em;
+  margin-top: 20px;
+  font-size: clamp(38px, 8.2vw, 160px);
+}
+
+footer .listen a {
+  text-decoration: none;
+}
+
+footer .listen a:hover {
+  color: var(--white);
+}
+
+footer .small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 6vw;
+}
+
+footer .small ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}

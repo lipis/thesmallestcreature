@@ -1,0 +1,66 @@
+---
+// A record as a square sleeve, with what goes under it.
+import type { Release } from '../data/releases';
+import { to } from '../data/site';
+import Art from './Art.astro';
+
+interface Props {
+  release: Release;
+}
+const { slug, title, kind, date, paper, night } = Astro.props.release;
+---
+
+<li>
+  <a href={to(slug)}>
+    <div class="sleeve paper" style={`--paper: ${paper}`} data-night={night}>
+      <Art slug={slug} />
+    </div>
+    <h2>{title}</h2>
+  </a>
+  <p>
+    {kind}, {date.slice(0, 4)}
+  </p>
+  <slot />
+</li>
+
+<style>
+  .sleeve {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+  }
+
+  /* It is printed, so it looks the same in the dark. */
+  .sleeve:not([data-night]) {
+    color-scheme: light;
+  }
+
+  .sleeve > :global(.card) {
+    width: 54%;
+  }
+
+  .sleeve > :global(.beans) {
+    width: 86%;
+  }
+
+  .sleeve > :global(.crowd) {
+    position: absolute;
+    inset: 0;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 0.1em;
+  }
+
+  h2 {
+    margin-top: 14px;
+  }
+</style>

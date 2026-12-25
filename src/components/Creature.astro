@@ -1,0 +1,157 @@
+---
+import Shoe from './Shoe.astro';
+
+// The creature: a ball of fuzz with one eye, eight legs and four pairs of
+// shoes, one pair for each member of the band.
+interface Props {
+  crown?: boolean;
+}
+const { crown } = Astro.props;
+
+// The same fuzz on every build.
+let seed = 7;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+
+function fuzz(from: number, hairs: number, length: number) {
+  return Array.from({ length: hairs }, (_, i) => {
+    const angle = ((i + random()) / hairs) * Math.PI * 2;
+    const [x, y] = [Math.cos(angle), Math.sin(angle)];
+    const long = length * (0.45 + random());
+    const swirl = (random() - 0.2) * 9;
+    return `M${(120 + x * 68 * from).toFixed(1)} ${(92 + y * 60 * from).toFixed(1)}q${(x * long * 0.6).toFixed(1)} ${(y * long * 0.6).toFixed(1)} ${(x * long - y * swirl).toFixed(1)} ${(y * long + x * swirl).toFixed(1)}`;
+  }).join('');
+}
+const coat = fuzz(0.9, 150, 24);
+const shine = fuzz(0.62, 40, 14) + fuzz(0.8, 44, 13);
+
+// Knee and foot of the four legs on the right. The left is a mirror.
+const legs = [
+  [10, 176, 16],
+  [36, 172, 47],
+  [70, 156, 78],
+  [104, 134, 109],
+];
+const sides = [1, -1];
+---
+
+<svg class="creature" viewBox="0 0 240 240" aria-hidden="true">
+  {sides.map((side) => (
+    <g transform={side < 0 ? 'matrix(-1 0 0 1 240 0)' : undefined}>
+      {legs.map(([knee, height, foot], i) => (
+        <g class={`leg pair-${i}`}>
+          <path
+            class="bone"
+            d={`M${122 + knee * 0.5} 130Q${120 + knee} ${height} ${120 + foot} 216`}
+          />
+          <g transform={`translate(${120 + foot} 226)`}>
+            <Shoe pair={i} />
+          </g>
+        </g>
+      ))}
+    </g>
+  ))}
+  <g class="body">
+    <ellipse cx="120" cy="92" rx="66" ry="58"></ellipse>
+    <path class="coat" d={coat}></path>
+    <path class="shine" d={shine}></path>
+    <g class="eye">
+      <circle class="white" cx="120" cy="88" r="30"></circle>
+      <g class="look">
+        <circle cx="120" cy="88" r="14"></circle>
+        <circle class="white" cx="126" cy="82" r="4.5"></circle>
+      </g>
+    </g>
+    {crown && (
+      <path
+        class="crown"
+        d="M84 40 78 2l21 17L120-6l21 25 21-17-6 38q-36-12-72 0Z"
+      />
+    )}
+  </g>
+</svg>
+
+<style is:global>
+  .creature {
+    display: block;
+    fill: currentColor;
+    overflow: visible;
+  }
+
+  :is(.creature, .shoe) .white {
+    fill: var(--white);
+  }
+
+  .creature .bone,
+  .creature .coat,
+  .creature .shine,
+  .lace,
+  .foot {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 7;
+  }
+
+  .creature .coat {
+    stroke-width: 2.6;
+  }
+
+  .creature .shine {
+    stroke: color-mix(in oklab, currentColor, var(--white) 34%);
+    stroke-width: 1.8;
+  }
+
+  .lace {
+    stroke: var(--white);
+    stroke-width: 1.6;
+  }
+
+  .foot {
+    fill: var(--white);
+    stroke-width: 2;
+  }
+
+  .look {
+    translate: calc(var(--x, 0.7) * 12px) calc(var(--y, -0.4) * 12px);
+  }
+
+  .eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5s infinite;
+  }
+
+  @keyframes blink {
+    96% {
+      scale: 1;
+    }
+    98% {
+      scale: 1 0.05;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eye {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Every eye on the page follows the pointer.
+  const eyes = document.querySelectorAll<SVGElement>('.eye');
+
+  addEventListener('pointermove', ({ clientX, clientY }) => {
+    for (const eye of eyes) {
+      const { left, top, width } = eye.getBoundingClientRect();
+      const x = clientX - left - width / 2;
+      const y = clientY - top - width / 2;
+      const far = Math.max(Math.hypot(x, y), width);
+      eye.style.setProperty('--x', String(x / far));
+      eye.style.setProperty('--y', String(y / far));
+    }
+  });
+</script>

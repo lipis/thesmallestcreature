@@ -1,0 +1,16 @@
+---
+import Title from '../components/Title.astro';
+import { to } from '../data/site';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Not found"
+  description="This page is too small to find."
+  paper="var(--yellow)"
+>
+  <Title text="404" wide={2.2} at={0.97} tall>
+    This page is too small to find. Or it was never here.
+    <a href={to()}>Go home</a>
+  </Title>
+</Page>

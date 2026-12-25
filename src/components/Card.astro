@@ -1,0 +1,76 @@
+---
+// Queen: the creature on a playing card.
+import Creature from './Creature.astro';
+const heart =
+  'M50 92C8 62 0 42 4 24 8 6 36-2 50 24 64-2 92 6 96 24 100 42 92 62 50 92Z';
+---
+
+<div class="card" aria-hidden="true">
+  {['', 'turned'].map((side) => (
+    <div class={`half ${side}`}>
+      <span class="big">Q</span>
+      <svg viewBox="0 0 100 92">
+        <path d={heart} />
+      </svg>
+      <Creature crown />
+    </div>
+  ))}
+</div>
+
+<style>
+  .card {
+    view-transition-name: card;
+    position: relative;
+    aspect-ratio: 5 / 7;
+    border-radius: 6%/4.3%;
+    background: var(--white);
+    color: var(--black);
+    container-type: inline-size;
+    overflow: clip;
+    rotate: 5deg;
+    transition: rotate 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  :global(a:hover) > .card,
+  .card:hover {
+    rotate: -4deg;
+  }
+
+  .half {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 44.5%, 0 55.5%);
+  }
+
+  .turned {
+    transform: rotate(180deg);
+  }
+
+  .big {
+    position: absolute;
+    left: 6cqi;
+    top: 7cqi;
+    font-size: 21cqi;
+    line-height: 0.8;
+  }
+
+  .half > svg:not(.creature) {
+    position: absolute;
+    left: 7.5cqi;
+    top: 28cqi;
+    width: 12.5cqi;
+    fill: var(--coral);
+  }
+
+  .half :global(.creature) {
+    position: absolute;
+    left: 12cqi;
+    top: 24cqi;
+    width: 76cqi;
+  }
+
+  /* Upside down, so it has to look the other way. */
+  .turned :global(.look) {
+    translate: calc(var(--x, 0.7) * -12px) calc(var(--y, -0.4) * -12px);
+  }
+</style>

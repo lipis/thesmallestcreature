@@ -1,0 +1,56 @@
+---
+// A flamingo from the salt lake of Larnaca, leaning in for a closer look. Its
+// neck goes on far above the drawing, so it always reaches the top of the page.
+---
+
+<svg class="flamingo" viewBox="0 0 760 460" aria-hidden="true">
+  <path
+    class="neck"
+    d="M646-2000 640-140C652 20 640 198 552 198 492 198 452 122 334 122 290 122 250 124 226 142 194 164 188 214 208 246 230 280 282 288 310 262 326 247 332 226 334 204 390 206 440 304 556 304 700 304 770 90 764-140V-2000Z"
+  ></path>
+  <path
+    class="feathers"
+    d="M420 176q14 4 20 14M480 236q15 4 22 14M560 250q17-1 26 8M640 206q15-9 28-5M668 120q12-12 25-11M676 30q10-13 23-14M392 160q12 3 18 12M524 262q16 1 24 10M612 232q16-4 27 3M714 62q8-14 20-17M676-90q10-13 23-14M718-150q8-14 20-17M672-250q10-13 23-14"
+  ></path>
+  <path
+    class="bill"
+    d="M214 152C168 160 128 196 114 240 106 266 104 298 112 330 116 348 138 350 144 334 152 310 170 296 198 288 222 281 240 276 248 268 218 246 202 196 214 152Z"
+  ></path>
+  <path
+    class="tip"
+    d="M113 243C105 270 104 298 112 330 116 348 138 350 144 334 152 310 170 296 198 288 182 256 150 238 113 243Z"
+  ></path>
+  <path class="mouth" d="M209 220Q184 224 164 247"></path>
+  <circle class="bill" cx="256" cy="184" r="18"></circle>
+  <circle class="tip pupil" cx="249" cy="189" r="9"></circle>
+</svg>
+
+<style>
+  .flamingo {
+    display: block;
+    overflow: visible;
+  }
+  .neck {
+    fill: var(--coral);
+  }
+  .bill {
+    fill: var(--white);
+  }
+  .tip {
+    fill: light-dark(var(--black), #5b1c2f);
+  }
+  .pupil {
+    fill: var(--black);
+  }
+  .feathers,
+  .mouth {
+    fill: none;
+    stroke: var(--black);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+  .feathers {
+    stroke: color-mix(in oklab, var(--coral), var(--black) 22%);
+    stroke-width: 4;
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+// The drawing of each record.
+import Beans from './Beans.astro';
+import Card from './Card.astro';
+import Crowd from './Crowd.astro';
+import Rain from './Rain.astro';
+
+const drawings = {
+  queen: Card,
+  'what-color-is-the-rain': Rain,
+  'magic-beans': Beans,
+  million: Crowd,
+};
+const Drawing = drawings[Astro.props.slug as keyof typeof drawings];
+---
+
+<Drawing />

@@ -1,0 +1,93 @@
+---
+// The longer the song, the bigger the letters. Songs that know their record
+// link to it and wear its colour.
+import { seconds, songs, type Release, type Track } from '../data/releases';
+import { to } from '../data/site';
+
+interface Props {
+  tracks: (Track & { release?: Release })[];
+}
+const shortest = seconds(songs[0]);
+const longest = seconds(songs.at(-1)!);
+---
+
+<ol>
+  {Astro.props.tracks.map(({ release, ...track }) => {
+    const size = (seconds(track) - shortest) / (longest - shortest);
+    return (
+      <li
+        class:list={{ paper: release }}
+        style={{ '--size': size.toFixed(3), '--paper': release?.paper }}
+        data-night={release?.night}
+      >
+        <span class="big">
+          {release ? <a href={to(release.slug)}>{track.title}</a> : track.title}
+        </span>
+        {release && release.title !== track.title && (
+          <small>{release.title}</small>
+        )}
+        <time>{track.length}</time>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  ol {
+    container-type: inline-size;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 20px;
+    padding: calc(7px + var(--size) * 9px) 0;
+  }
+
+  .big {
+    font-size: calc(18px + var(--size) * (10.5cqi - 18px));
+    line-height: 0.9;
+  }
+
+  time {
+    grid-column: -2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper {
+    position: relative;
+    grid-template-columns: 1fr auto 2.4em;
+    padding-inline: var(--gutter);
+  }
+
+  .paper:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* The whole row is the link. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  small {
+    font-size: inherit;
+  }
+
+  @media (max-width: 760px) {
+    .paper {
+      grid-template-columns: 1fr auto;
+    }
+
+    small {
+      display: none;
+    }
+  }
+</style>

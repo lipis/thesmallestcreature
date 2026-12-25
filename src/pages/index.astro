@@ -1,0 +1,245 @@
+---
+import Creature from '../components/Creature.astro';
+import Flamingo from '../components/Flamingo.astro';
+import Quotes from '../components/Quotes.astro';
+import Record from '../components/Record.astro';
+import { press } from '../data/press';
+import { releases } from '../data/releases';
+import { band, email, follow, listen, members, to } from '../data/site';
+import Page from '../layouts/Page.astro';
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: band,
+  url: Astro.site,
+  email,
+  genre: 'Alternative rock',
+  foundingLocation: 'Larnaca, Cyprus',
+  member: members.map(({ name }) => ({ '@type': 'Person', name })),
+  sameAs: Object.values({ ...listen, ...follow }),
+};
+---
+
+<Page description="Alternative rock from Larnaca, Cyprus. Listen to Queen, What Color Is the Rain, Magic Beans and Million.">
+  <script is:inline slot="head">
+    // The zoom is for people who arrive, not for every way back home.
+    document.documentElement.classList.toggle(
+      'back',
+      document.referrer.startsWith(location.origin),
+    );
+  </script>
+  <script
+    is:inline
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(data)}
+  />
+  <section class="hero">
+    <div class="stage big">
+      <div class="giant">
+        <Flamingo />
+      </div>
+      <h1 aria-label="The smallest Creature">
+        <span>The</span>
+        <small>smallest</small>
+        <span class="rest">
+          <span>Crea</span>
+          <span>ture</span>
+        </span>
+      </h1>
+      <button aria-label="Look closer" aria-pressed="false">
+        <Creature />
+      </button>
+    </div>
+    <div class="intro">
+      <p>
+        A rock band from Larnaca, Cyprus.
+        <br />
+        Four people, eight legs.
+      </p>
+      <a class="button" href={to('queen')}>
+        Listen to Queen
+      </a>
+    </div>
+  </section>
+
+  {releases.map((release) => (
+    <Record release={release} />
+  ))}
+
+  <section>
+    <h2>What they write</h2>
+    <Quotes quotes={press.band} />
+  </section>
+</Page>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  const creature = stage.querySelector('button')!;
+  const near = (value: number) =>
+    stage.style.setProperty('--near', String(value));
+
+  addEventListener('pointermove', ({ clientX, clientY, pointerType }) => {
+    if (pointerType !== 'mouse') return;
+    const { left, top } = stage.getBoundingClientRect();
+    const letter = parseFloat(getComputedStyle(stage).fontSize);
+    const x = clientX - left - creature.offsetLeft - creature.offsetWidth / 2;
+    const y = clientY - top - creature.offsetTop - creature.offsetHeight / 2;
+    near(Math.max(0, 1 - Math.hypot(x, y) / letter));
+  });
+
+  creature.addEventListener('click', () => {
+    const close = creature.ariaPressed !== 'true';
+    creature.ariaPressed = String(close);
+    near(Number(close));
+  });
+</script>
+
+<style>
+  /* How close you are to the creature, from 0 to 1. Up close it is as big as
+     the letters, and the flamingo thinks twice. */
+  @property --near {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .hero {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    min-height: calc(100svh - 72px);
+    padding: 0 var(--gutter) 32px;
+  }
+
+  /* Everything on the stage is sized in ems of the big letters, so the creature
+     always stands on the same one. */
+  .stage {
+    position: relative;
+    font-size: min(calc(100cqi / 4.93), 42svh);
+    transition: --near 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+    animation: arrive 1.6s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+
+  :global(.back) .stage {
+    animation: none;
+  }
+
+  @keyframes arrive {
+    0%,
+    20% {
+      --near: 1;
+    }
+  }
+
+  h1 {
+    font: inherit;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .rest {
+    display: flex !important;
+  }
+
+  h1 small {
+    position: absolute;
+    left: 28.7em;
+    top: 9em;
+    font-size: 0.075em;
+    opacity: calc(1 - var(--near) * 3);
+  }
+
+  .stage button {
+    view-transition-name: creature;
+    position: absolute;
+    left: 2.2em;
+    top: 0.79em;
+    width: 0.22em;
+    transform-origin: 50% 100%;
+    transform: translateX(calc(var(--near) * 0.55em))
+      scale(calc(1 + var(--near) * 5.5));
+    cursor: zoom-in;
+  }
+
+  .giant {
+    position: absolute;
+    left: 2.14em;
+    bottom: calc(100% - 1.06em);
+    width: 2.8em;
+    transform-origin: 90% 0;
+    transform: translate(calc(var(--near) * 0.4em), calc(var(--near) * -1.4em))
+      rotate(calc(var(--near) * -14deg));
+  }
+
+  .intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    margin-top: 40px;
+    font-size: clamp(18px, 1.7vw, 26px);
+    line-height: 1.3;
+  }
+
+  /* On a phone the big word breaks in two and the flamingo comes from the
+     left. */
+  @media (max-width: 760px) {
+    .stage {
+      font-size: min(calc(100cqi / 2.61), 20svh);
+    }
+
+    .rest {
+      display: block !important;
+    }
+
+    h1 small {
+      left: 20em;
+      top: 5.1em;
+      font-size: 0.108em;
+    }
+
+    .stage button {
+      left: 2.13em;
+      top: 0.65em;
+      width: 0.36em;
+      transform: translate(
+          calc(var(--near) * -1.05em),
+          calc(var(--near) * -0.99em)
+        )
+        scale(calc(1 + var(--near) * 3.6));
+    }
+
+    .giant {
+      left: -0.14em;
+      bottom: calc(100% - 0.4em);
+      transform-origin: 10% 0;
+      transform: translate(
+          calc(var(--near) * -0.4em),
+          calc(var(--near) * -1.6em)
+        )
+        rotate(calc(var(--near) * 14deg));
+    }
+
+    .giant :global(svg) {
+      scale: -1 1;
+    }
+
+    .intro {
+      flex-direction: column;
+      align-items: stretch;
+      margin-top: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>
