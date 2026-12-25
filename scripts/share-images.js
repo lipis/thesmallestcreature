@@ -13,11 +13,13 @@ async function shoot(address, file) {
   await page.goto(address, { waitUntil: 'networkidle' });
   await page.addStyleTag({
     content: `
-      nav, .intro, .play, label, .about, astro-dev-toolbar { display: none !important; }
+      nav, .menu, .intro, .play, label, .about, astro-dev-toolbar { display: none !important; }
       header { position: fixed !important; inset: auto 0 16px; }
       header .name { font-size: 54px !important; }
       .hero { min-height: 100vh !important; }
-      .record.own { margin: 0; padding-top: 4vw; height: 100vh; }`,
+      .record.own { margin: 0; padding-top: 4vw; height: 100vh; }
+      .queen.own > .art { top: 4.5vw; }
+      .million.own > .art { top: 0; }`,
   });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `public/${file}.png` });

@@ -1,13 +1,14 @@
 ---
 // A record in a list: its cover and what goes under it.
 import type { Release } from '../data/releases';
-import { to } from '../data/site';
+import { language } from '../text';
 import Cover from './Cover.astro';
 
 interface Props {
   release: Release;
 }
 const { release } = Astro.props;
+const { text, to } = language(Astro.currentLocale);
 ---
 
 <li>
@@ -16,7 +17,9 @@ const { release } = Astro.props;
     <h2>{release.title}</h2>
   </a>
   <p>
-    {release.kind}, {release.date.slice(0, 4)}
+    {text.record[release.kind]}
+    {text.comma}
+    {release.date.slice(0, 4)}
   </p>
   <slot />
 </li>

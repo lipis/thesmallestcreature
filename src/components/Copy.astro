@@ -1,11 +1,14 @@
 ---
+import { language } from '../text';
+
 interface Props {
-  text: string;
+  what: string;
 }
+const { text } = language(Astro.currentLocale);
 ---
 
-<button class="button" data-copy={Astro.props.text}>
-  <slot>Copy</slot>
+<button class="button" data-copy={Astro.props.what} data-copied={text.copied}>
+  <slot>{text.copy}</slot>
 </button>
 
 <script>
@@ -13,7 +16,7 @@ interface Props {
     const label = button.textContent;
     button.addEventListener('click', async () => {
       await navigator.clipboard.writeText(button.dataset.copy!);
-      button.textContent = 'Copied';
+      button.textContent = button.dataset.copied!;
       setTimeout(() => (button.textContent = label), 2000);
     });
   }

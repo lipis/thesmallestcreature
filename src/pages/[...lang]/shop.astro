@@ -1,0 +1,48 @@
+---
+import Photo from '../../components/Photo.astro';
+import Sleeve from '../../components/Sleeve.astro';
+import Title from '../../components/Title.astro';
+import { releases } from '../../data/releases';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
+
+export const getStaticPaths = paths;
+const { text } = language(Astro.currentLocale);
+---
+
+<Page
+  title={text.nav.shop}
+  description={text.shop.description}
+  paper="var(--violet)"
+>
+  <Title text={text.nav.shop}>{text.shop.lead}</Title>
+
+  <ul class="sleeves" style="--sleeve: 240px">
+    {releases.map((release) => (
+      <Sleeve release={release}>
+        <ul class="buy">
+          {release.buy.map(({ what, from }) => (
+            <li>
+              <a class="button" href={release.links.Bandcamp}>
+                {text.shop[what](from)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Sleeve>
+    ))}
+  </ul>
+
+  <Photo name="container" print>
+    {text.shop.shipping}
+  </Photo>
+</Page>
+
+<style>
+  .buy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+</style>

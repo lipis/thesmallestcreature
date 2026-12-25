@@ -2,13 +2,14 @@
 // A record as a full-width poster: its paper, its picture and its big title.
 // On its own page it also holds the player, everywhere else it is a link.
 import { month, type Release } from '../data/releases';
-import { to } from '../data/site';
+import { language } from '../text';
 import Art from './Art.astro';
 
 interface Props {
   release: Release;
 }
-const { slug, title, kind, date, paper, night, about } = Astro.props.release;
+const { slug, title, kind, date, paper, night } = Astro.props.release;
+const { text, to } = language(Astro.currentLocale);
 const own = Astro.slots.has('default');
 const Box = own ? 'section' : 'a';
 const Title = own ? 'h1' : 'h2';
@@ -24,9 +25,11 @@ const Title = own ? 'h1' : 'h2';
     {title}
   </Title>
   <p>
-    {kind}, {month(date)}
+    {text.record[kind]}
+    {text.comma}
+    {month(date, text.lang)}
   </p>
-  <p class="about">{about}</p>
+  <p class="about">{text.records[slug].about}</p>
   <slot />
   <div class="art">
     <Art slug={slug} />
@@ -99,6 +102,15 @@ const Title = own ? 'h1' : 'h2';
   .million > .art {
     left: auto;
     width: 36vw;
+  }
+
+  /* The menu stays readable in every language. */
+  .queen.own > .art {
+    top: max(72px, 4.5vw);
+  }
+
+  .million.own > .art {
+    top: 72px;
   }
 
   @media (max-width: 760px) {

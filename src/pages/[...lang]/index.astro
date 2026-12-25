@@ -1,14 +1,19 @@
 ---
 import { Image } from 'astro:assets';
-import Creature from '../components/Creature.astro';
-import Flamingo from '../components/Flamingo.astro';
-import Quotes from '../components/Quotes.astro';
-import Record from '../components/Record.astro';
-import { photos } from '../data/photos';
-import { press } from '../data/press';
-import { releases } from '../data/releases';
-import { band, email, follow, listen, members, to } from '../data/site';
-import Page from '../layouts/Page.astro';
+import Creature from '../../components/Creature.astro';
+import Flamingo from '../../components/Flamingo.astro';
+import Links from '../../components/Links.astro';
+import Quotes from '../../components/Quotes.astro';
+import Record from '../../components/Record.astro';
+import { photos } from '../../data/photos';
+import { press } from '../../data/press';
+import { releases } from '../../data/releases';
+import { band, email, follow, listen, members } from '../../data/site';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
+
+export const getStaticPaths = paths;
+const { text, to } = language(Astro.currentLocale);
 
 const data = {
   '@context': 'https://schema.org',
@@ -18,12 +23,15 @@ const data = {
   email,
   genre: 'Alternative rock',
   foundingLocation: 'Larnaca, Cyprus',
-  member: members.map(({ name }) => ({ '@type': 'Person', name })),
+  member: members.map(([who]) => ({
+    '@type': 'Person',
+    name: text.people[who],
+  })),
   sameAs: Object.values({ ...listen, ...follow }),
 };
 ---
 
-<Page description="Alternative rock from Larnaca, Cyprus. Listen to Queen, What Color Is the Rain, Magic Beans and Million.">
+<Page description={text.home.description}>
   <script is:inline slot="head">
     // The zoom is for people who arrive, not for every way back home.
     document.documentElement.classList.toggle(
@@ -42,7 +50,7 @@ const data = {
       <div class="giant">
         <Flamingo />
       </div>
-      <h1 aria-label="The smallest Creature">
+      <h1 aria-label={band}>
         <span>The</span>
         <small>smallest</small>
         <span class="rest">
@@ -50,18 +58,18 @@ const data = {
           <span>ture</span>
         </span>
       </h1>
-      <button aria-label="Look closer" aria-pressed="false">
+      <button aria-label={text.home.closer} aria-pressed="false">
         <Creature />
       </button>
     </div>
     <div class="intro">
       <p>
-        A rock band from Larnaca, Cyprus.
+        {text.home.from}
         <br />
-        Four people, eight legs.
+        {text.home.legs}
       </p>
       <a class="button" href={to('queen')}>
-        Listen to Queen
+        {text.home.listen}
       </a>
     </div>
   </section>
@@ -72,17 +80,18 @@ const data = {
 
   <section class="wall paper">
     <div>
-      <h2>What they write</h2>
+      <h2>{text.home.quotes}</h2>
       <Quotes quotes={press.band} />
       <Image
         src={photos.wall.image}
         widths={[1200, 1800, 2500]}
         sizes="max(100vw, min(290vw, 1400px))"
-        alt={photos.wall.alt}
+        alt={text.photos.wall}
       />
     </div>
     <p>
-      <a href={to('about')}>Who we are</a>. Photo: {photos.wall.by}
+      <Links text={text.home.who} to={[to('about')]} /> {text.photo}
+      {photos.wall.by}
     </p>
   </section>
 </Page>

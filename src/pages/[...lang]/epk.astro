@@ -1,20 +1,20 @@
 ---
 import { Image } from 'astro:assets';
-import Copy from '../components/Copy.astro';
-import Quotes from '../components/Quotes.astro';
-import Songs from '../components/Songs.astro';
-import Title from '../components/Title.astro';
-import { photos, type Photo } from '../data/photos';
-import { press } from '../data/press';
-import { releases, songs } from '../data/releases';
-import { band, email, members, to } from '../data/site';
-import Page from '../layouts/Page.astro';
+import Copy from '../../components/Copy.astro';
+import Links from '../../components/Links.astro';
+import Quotes from '../../components/Quotes.astro';
+import Songs from '../../components/Songs.astro';
+import Title from '../../components/Title.astro';
+import { photos, type Photo } from '../../data/photos';
+import { press } from '../../data/press';
+import { releases, songs } from '../../data/releases';
+import { band, email, members } from '../../data/site';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
 
-const bios = [
-  'The smallest Creature is an alternative rock quartet from Larnaca, Cyprus.',
-  'The smallest Creature is an alternative rock quartet from Larnaca, Cyprus: Stefanos Marnerides (vocals, guitar), Andreas Matheou (guitar, backing vocals), Pavlos Papadopoulos (bass) and Iacovos Stylianides (drums). The band has released two albums, Million (2016) and Magic Beans (2020), and two singles, What Color Is the Rain and Queen (2023).',
-  'The smallest Creature began around 2007 as the name Stefanos Marnerides used for small gigs in New York and demos recorded in Brooklyn. Back home in Larnaca, Cyprus, it became a band with childhood friends Iacovos Stylianides on drums and Stephanos Nicolaou on bass. The three of them recorded the first album, Million (2016), at Fishbone Studios, under what used to be a pub. With Pavlos Papadopoulos on bass and Andreas Matheou on guitar the trio became a quartet. Andreas produced the second album, Magic Beans (2020), and the singles What Color Is the Rain and Queen (2023), which were mastered by Andy Walter at Abbey Road Studios in London. The songs go from slow and melancholic to fuzzy punk, with roots in the alternative rock of the 1990s. In 2026 the band was on the line-up of the Fengaros Festival in Cyprus.',
-];
+export const getStaticPaths = paths;
+const { text, to, did } = language(Astro.currentLocale);
+
 const first = [
   'Would You Blink',
   'Queen',
@@ -25,15 +25,15 @@ const first = [
 
 // Two rows of photos and one of covers.
 const pictures = [
-  Object.entries<Photo>(photos).map(([name, { image, alt, year, by }]) => ({
+  Object.entries<Photo>(photos).map(([name, { image, year, by }]) => ({
     image,
-    alt,
-    label: by ? `${year}, by ${by}` : year,
+    alt: text.photos[name as keyof typeof photos],
+    label: by ? text.epk.by(year, by) : year,
     file: `${name} ${year}${by ? `, photo by ${by}` : ''}`,
   })),
-  releases.map(({ cover, alt, title }) => ({
+  releases.map(({ slug, cover, title }) => ({
     image: cover,
-    alt,
+    alt: text.records[slug].cover,
     label: title,
     file: `cover of ${title}`,
   })),
@@ -41,32 +41,27 @@ const pictures = [
 ---
 
 <Page
-  title="EPK"
-  description="The press kit of The smallest Creature: a biography in three sizes, photos and covers to download, facts, songs to start with and quotes."
+  title={text.nav.epk}
+  description={text.epk.description}
   paper="var(--white)"
 >
-  <Title text="EPK" wide={2.2} at={0.92} tall>
-    Everything you need to write about us or to put us on a stage.
-  </Title>
+  <Title text={text.nav.epk}>{text.epk.lead}</Title>
 
   <section>
-    <h2>The band in three sizes</h2>
+    <h2>{text.epk.sizes}</h2>
     <ul class="bios">
-      {bios.map((bio) => (
+      {text.epk.bios.map((bio) => (
         <li>
           <p>{bio}</p>
-          <Copy text={bio} />
+          <Copy what={bio} />
         </li>
       ))}
     </ul>
   </section>
 
   <section>
-    <h2>Photos and covers</h2>
-    <p>
-      Pick one to download it. When you use a photo, please name the person who
-      took it.
-    </p>
+    <h2>{text.epk.pictures}</h2>
+    <p>{text.epk.download}</p>
     {pictures.map((row) => (
       <ul class="pictures">
         {row.map(({ image, alt, label, file }) => (
@@ -89,28 +84,28 @@ const pictures = [
   </section>
 
   <section>
-    <h2>Facts</h2>
+    <h2>{text.epk.facts}</h2>
     <dl>
       <div>
-        <dt>Name</dt>
-        <dd>The smallest Creature, with a small s</dd>
+        <dt>{text.epk.name}</dt>
+        <dd>{text.epk.small}</dd>
       </div>
       <div>
-        <dt>From</dt>
-        <dd>Larnaca, Cyprus</dd>
+        <dt>{text.epk.from}</dt>
+        <dd>{text.epk.larnaca}</dd>
       </div>
       <div>
-        <dt>Plays</dt>
-        <dd>Alternative rock</dd>
+        <dt>{text.epk.plays}</dt>
+        <dd>{text.epk.rock}</dd>
       </div>
       <div>
-        <dt>Influences</dt>
+        <dt>{text.epk.influences}</dt>
         <dd>R.E.M., Alice in Chains, Radiohead</dd>
       </div>
-      {members.map(({ name, plays }) => (
+      {members.map((member) => (
         <div>
-          <dt>{name}</dt>
-          <dd>{plays}</dd>
+          <dt>{text.people[member[0]]}</dt>
+          <dd>{did(member)}</dd>
         </div>
       ))}
       {releases.map(({ slug, title, kind, date }) => (
@@ -119,7 +114,9 @@ const pictures = [
             <a href={to(slug)}>{title}</a>
           </dt>
           <dd>
-            {kind}, {date.slice(0, 4)}
+            {text.record[kind]}
+            {text.comma}
+            {date.slice(0, 4)}
           </dd>
         </div>
       ))}
@@ -127,25 +124,24 @@ const pictures = [
   </section>
 
   <section class="first">
-    <h2>Five songs to start with</h2>
+    <h2>{text.epk.songs}</h2>
     <Songs
       tracks={first.map((title) => songs.find((song) => song.title === title)!)}
     />
   </section>
 
   <section>
-    <h2>What people write</h2>
+    <h2>{text.epk.quotes}</h2>
     <Quotes quotes={Object.values(press).map(([quote]) => quote)} />
     <p class="more">
-      <a href={to('press')}>All the quotes</a>
+      <a href={to('press')}>{text.epk.all}</a>
     </p>
   </section>
 
   <section>
-    <h2>Anything else</h2>
+    <h2>{text.epk.else}</h2>
     <p>
-      For bigger pictures, the technical rider, shows or interviews, write to{' '}
-      <a href={`mailto:${email}`}>{email}</a>.
+      <Links text={text.epk.more} to={[`mailto:${email}`]} />
     </p>
   </section>
 </Page>

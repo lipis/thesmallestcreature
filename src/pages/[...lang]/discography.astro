@@ -1,0 +1,30 @@
+---
+import Sleeve from '../../components/Sleeve.astro';
+import Songs from '../../components/Songs.astro';
+import Title from '../../components/Title.astro';
+import { releases, songs } from '../../data/releases';
+import Page from '../../layouts/Page.astro';
+import { language, paths } from '../../text';
+
+export const getStaticPaths = paths;
+const { text } = language(Astro.currentLocale);
+---
+
+<Page title={text.nav.discography} description={text.discography.description}>
+  <Title text={text.nav.discography}>{text.discography.lead}</Title>
+
+  <ul class="sleeves">
+    {releases.map((release) => (
+      <Sleeve release={release} />
+    ))}
+  </ul>
+
+  <h2>{text.discography.songs}</h2>
+  <Songs tracks={songs} />
+</Page>
+
+<style>
+  h2 {
+    padding: clamp(24px, 3vw, 56px) var(--gutter) 24px;
+  }
+</style>

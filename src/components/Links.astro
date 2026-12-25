@@ -1,0 +1,13 @@
+---
+// A text where the words in [brackets] are links, in the order of the
+// addresses.
+interface Props {
+  text: string;
+  to: string[];
+}
+const { text, to } = Astro.props;
+---
+
+{text
+  .split(/[[\]]/)
+  .map((part, i) => (i % 2 ? <a href={to[(i - 1) / 2]}>{part}</a> : part))}

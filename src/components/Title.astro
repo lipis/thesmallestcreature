@@ -1,22 +1,18 @@
 ---
+import { measure } from '../text/measure';
 import Creature from './Creature.astro';
 
 interface Props {
   text: string;
-  // In ems of the big letters: how wide the word is, so that it fills a phone,
-  // and where the creature stands.
-  wide: number;
-  at: number;
-  // When the creature stands on a capital or a number.
-  tall?: boolean;
 }
-const { text, wide, at, tall } = Astro.props;
+const { text } = Astro.props;
+const { wide, x, y } = measure(text);
 ---
 
 <div class="head">
-  <h1 class:list={['big', { tall }]} style={`--wide: ${wide}`}>
+  <h1 class="big" style={`--wide: ${wide.toFixed(2)}`}>
     {text}
-    <span style={`left: ${at}em`}>
+    <span style={`left: ${x.toFixed(2)}em; top: ${(0.96 - y).toFixed(2)}em`}>
       <Creature />
     </span>
   </h1>
@@ -34,19 +30,15 @@ const { text, wide, at, tall } = Astro.props;
   h1 {
     position: relative;
     width: max-content;
-    padding-top: 0.12em;
+    padding-block: 0.12em 0.1em;
     font-size: calc(100cqi / var(--wide));
   }
 
   h1 span {
     view-transition-name: creature;
     position: absolute;
-    top: 0.1em;
     width: 0.24em;
-  }
-
-  .tall span {
-    top: -0.06em;
+    translate: -50% -100%;
   }
 
   .lead {
@@ -66,7 +58,7 @@ const { text, wide, at, tall } = Astro.props;
 
     h1 {
       flex: none;
-      font-size: min(calc(100cqi / 5.2), 340px);
+      font-size: min(calc(100cqi / max(5.2, var(--wide) * 1.4)), 340px);
     }
 
     .lead {

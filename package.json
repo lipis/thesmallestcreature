@@ -15,10 +15,15 @@
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource-variable/commissioner": "^6.0.0",
+    "@fontsource/commissioner": "^6.0.0",
+    "@fontsource/dela-gothic-one": "^6.0.0",
     "@fontsource/gasoek-one": "^6.0.0",
-    "astro": "^7.5.3"
+    "astro": "^7.5.3",
+    "fontkitten": "^1.0.3"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2"
   }
