@@ -133,15 +133,17 @@ const story = [
   }
 
   /* Point at a name or at a leg to see who it belongs to. */
-  .who:has(li:nth-child(1):hover) :global(.pair-0),
-  .who:has(li:nth-child(2):hover) :global(.pair-1),
-  .who:has(li:nth-child(3):hover) :global(.pair-2),
-  .who:has(li:nth-child(4):hover) :global(.pair-3) {
-    animation: stomp 0.18s ease-out infinite alternate;
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .who:has(li:nth-child(1):hover) :global(.pair-0),
+    .who:has(li:nth-child(2):hover) :global(.pair-1),
+    .who:has(li:nth-child(3):hover) :global(.pair-2),
+    .who:has(li:nth-child(4):hover) :global(.pair-3) {
+      animation: stomp 0.18s ease-out infinite alternate;
+    }
 
-  .who :global(g + g .leg) {
-    animation-delay: -0.18s !important;
+    .who :global(g + g .leg) {
+      animation-delay: -0.18s !important;
+    }
   }
 
   @keyframes stomp {
@@ -251,8 +253,9 @@ const story = [
     }
 
     .why > :global(svg) {
-      flex: 0 0 46vw;
+      flex: none;
       align-self: start;
+      width: 48vw;
     }
 
     .shows li {

@@ -105,6 +105,14 @@ const live = Astro.site!.hostname.endsWith('thesmallestcreature.com');
           Made with ❤️ by <a href="https://lipis.dev">Lipis</a>
         </p>
       </div>
+      {!live && (
+        <p class="draft">
+          This is a draft. You can find the band at{' '}
+          <a href="https://www.thesmallestcreature.com">
+            thesmallestcreature.com
+          </a>
+        </p>
+      )}
     </footer>
   </body>
 </html>

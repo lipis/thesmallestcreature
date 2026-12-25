@@ -143,6 +143,7 @@ section > h2 {
   font-size: 20px;
   font-weight: 650;
   line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   transition: scale 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
 }
@@ -283,6 +284,10 @@ footer .small {
   justify-content: space-between;
   gap: 12px 24px;
   margin-top: 6vw;
+}
+
+footer .draft {
+  margin-top: 20px;
 }
 
 footer .small ul {

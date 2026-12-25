@@ -28,7 +28,9 @@ const Title = own ? 'h1' : 'h2';
   </p>
   <p class="about">{about}</p>
   <slot />
-  <Art slug={slug} />
+  <div class="art">
+    <Art slug={slug} />
+  </div>
 </Box>
 
 <style is:global>
@@ -40,6 +42,10 @@ const Title = own ? 'h1' : 'h2';
     min-height: 44vw;
     padding: 4vw var(--gutter) 3vw;
     text-decoration: none;
+  }
+
+  .record:focus-visible {
+    outline-offset: -12px;
   }
 
   .record > .big {
@@ -64,7 +70,7 @@ const Title = own ? 'h1' : 'h2';
     padding-top: calc(72px + 1vw);
   }
 
-  .own > .rain {
+  .own .rain {
     mask: linear-gradient(transparent 60px, #000 40%, #000 80%, transparent);
   }
 
@@ -74,26 +80,25 @@ const Title = own ? 'h1' : 'h2';
     background: var(--bg);
   }
 
-  .record > .card {
+  .record > .art {
     position: absolute;
-    right: 8vw;
-    top: 4.5vw;
+    z-index: -1;
+    inset: 0;
+  }
+
+  .queen > .art {
+    inset: 4.5vw 8vw auto auto;
     width: 25vw;
   }
 
-  .record > .beans {
-    position: absolute;
-    right: 4vw;
-    top: 4vw;
+  .magic-beans > .art {
+    inset: 4vw 4vw auto auto;
     width: 37vw;
   }
 
-  .record > .crowd {
-    position: absolute;
-    right: 0;
-    top: 0;
+  .million > .art {
+    left: auto;
     width: 36vw;
-    height: 100%;
   }
 
   @media (max-width: 760px) {
@@ -110,7 +115,7 @@ const Title = own ? 'h1' : 'h2';
       margin-top: 20px;
     }
 
-    .record > :is(.card, .beans, .crowd) {
+    .record:not(.what-color-is-the-rain) > .art {
       position: relative;
       inset: auto;
       order: 1;
@@ -118,12 +123,12 @@ const Title = own ? 'h1' : 'h2';
       margin-top: 32px;
     }
 
-    .record > .card {
+    .record.queen > .art {
       width: 66%;
       margin-inline: auto;
     }
 
-    .record > .crowd {
+    .record.million > .art {
       width: auto;
       height: 70vw;
       margin: 32px calc(-1 * var(--gutter)) -40px;

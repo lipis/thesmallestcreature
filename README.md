@@ -2,6 +2,8 @@
 
 Website for The smallest Creature, an alternative rock quartet from Larnaca, Cyprus. It has a page for each of the pages on the band's current site ([thesmallestcreature.com](https://www.thesmallestcreature.com)), at the same addresses, and a new one for each record.
 
+**This is a draft.** Until the site moves to the band's own domain, the footer says so and search engines are told not to index it.
+
 The idea behind the design is scale: the letters and the flamingo are giant, the creature is tiny. It has eight legs and four kinds of shoes, one pair for each member of the band. Longer songs have bigger titles, shorter quotes have bigger letters, and every record has its own colour and drawing.
 
 ## Run it
@@ -30,7 +32,7 @@ Built with [Astro](https://astro.build) and plain CSS. There are no trackers and
 
 ## Deploy
 
-Every push to `main` deploys to GitHub Pages. Turn it on once under Settings → Pages → Source: GitHub Actions. Search engines are told not to index the site until it is on the band's own domain (`SITE` and `BASE` in `.github/workflows/site.yml`).
+Every push to `main` deploys to GitHub Pages. Turn it on once under Settings → Pages → Source: GitHub Actions. When the site moves to the band's own domain, change `SITE` and `BASE` in `.github/workflows/site.yml`.
 
 ---
 
